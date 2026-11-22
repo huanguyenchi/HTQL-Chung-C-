@@ -2,6 +2,16 @@
 @section('title', 'Trang chủ')
 
 @section('content')
+    @foreach ($choXacNhan as $hd)
+        <div class="alert d-flex flex-wrap align-items-center gap-3 mb-4" style="background:#fff8e8;border:1px solid #fde1a6">
+            <i class="bi bi-pen fs-4" style="color:#a86200"></i>
+            <div class="flex-grow-1">
+                <div class="fw-bold" style="color:var(--ocean-navy)">Hợp đồng #{{ $hd->id_hopdong }} (phòng {{ $hd->phong->ten_phong }}) đang chờ bạn xác nhận</div>
+                <small class="text-muted">Đọc nội dung hợp đồng và bấm đồng ý để hoàn tất.</small>
+            </div>
+            <a href="{{ route('cudan.hopdong.show', $hd) }}" class="btn btn-cta">Xem và xác nhận</a>
+        </div>
+    @endforeach
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="stat">
@@ -78,6 +88,32 @@
                     @endif
                 </div>
             </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-bell me-1"></i>Thông báo mới</span>
+            <a href="{{ route('cudan.thongbao.index') }}" class="small fw-semibold">Xem tất cả</a>
+        </div>
+        <div class="list-group list-group-flush">
+            @forelse ($thongBaos as $tb)
+                @php $l = $tb->loaiInfo(); $moi = ! $tb->da_doc; @endphp
+                <a href="{{ route('cudan.thongbao.show', $tb) }}" class="list-group-item list-group-item-action tb-item {{ $moi ? 'tb-moi' : '' }}">
+                    <div class="d-flex gap-3 align-items-center">
+                        <span class="tb-icon {{ $l['chip'] }}"><i class="bi {{ $l['icon'] }}"></i></span>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="tb-tieude text-truncate">
+                                @if ($tb->ghim)<i class="bi bi-pin-angle-fill me-1" style="color:var(--ocean-gold)"></i>@endif{{ $tb->tieude }}
+                                @if ($moi)<span class="badge rounded-pill ms-1" style="background:#ef4444;font-size:.65rem">Mới</span>@endif
+                            </div>
+                            <small class="text-muted">{{ $tb->created_at?->diffForHumans() }}</small>
+                        </div>
+                    </div>
+                </a>
+            @empty
+                <div class="empty"><i class="bi bi-bell-slash"></i>Chưa có thông báo nào.</div>
+            @endforelse
         </div>
     </div>
 @endsection

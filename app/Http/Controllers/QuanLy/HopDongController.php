@@ -5,6 +5,7 @@ namespace App\Http\Controllers\QuanLy;
 use App\Http\Controllers\Controller;
 use App\Models\HopDong;
 use App\Models\Phong;
+use App\Models\ThongBao;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -63,7 +64,19 @@ class HopDongController extends Controller
         }
 
         $data['id_ql'] = auth()->id();
+        $data['xacnhan_ql'] = now(); // người lập (bên cho thuê) xác nhận ngay khi lập
         $hopDong = HopDong::create($data);
+
+        // Báo cho cư dân vào xác nhận đồng ý hợp đồng
+        ThongBao::create([
+            'id_ql' => auth()->id(),
+            'id_user' => $hopDong->id_user,
+            'loai' => 'chung',
+            'tieude' => 'Hợp đồng thuê #' . $hopDong->id_hopdong . ' đang chờ bạn xác nhận',
+            'noidung' => 'Ban quản lý đã lập hợp đồng thuê căn hộ cho bạn (thời hạn ' . $hopDong->ngaybatdau->format('d/m/Y') . ' – '
+                . $hopDong->ngayketthuc->format('d/m/Y') . ', giá ' . number_format($hopDong->gia, 0, ',', '.') . " đ/tháng).\n"
+                . 'Vui lòng vào mục Hợp đồng, đọc kỹ nội dung và bấm "Tôi đồng ý và xác nhận hợp đồng".',
+        ]);
 
         // Phòng chưa có người ở thì ghi cư dân của hợp đồng vào phòng
         $phong = Phong::find($data['id_phong']);
@@ -71,7 +84,7 @@ class HopDongController extends Controller
             $phong->update(['id_user' => $data['id_user']]);
         }
 
-        return redirect()->route('quanly.hopdong.show', $hopDong)->with('success', 'Đã lập hợp đồng #' . $hopDong->id_hopdong . '.');
+        return redirect()->route('quanly.hopdong.show', $hopDong)->with('success', 'Đã lập hợp đồng #' . $hopDong->id_hopdong . ' và gửi thông báo để cư dân xác nhận.');
     }
 
     public function show(HopDong $hopdong)
@@ -79,5 +92,24 @@ class HopDongController extends Controller
         $hopdong->load(['cuDan', 'quanLy', 'phong.tang.toa']);
 
         return view('quanly.hopdong.chi-tiet', ['hopDong' => $hopdong]);
+    }
+
+    /** Bên cho thuê xác nhận (dùng cho hợp đồng lập trước khi có chức năng xác nhận) */
+    public function xacNhan(HopDong $hopdong)
+    {
+        if ($hopdong->xacnhan_ql) {
+            return back()->with('error', 'Bên cho thuê đã xác nhận hợp đồng này rồi.');
+        }
+        $hopdong->update(['xacnhan_ql' => now()]);
+
+        return back()->with('success', 'Đã xác nhận hợp đồng #' . $hopdong->id_hopdong . ' với vai trò bên cho thuê.');
+    }
+
+    /** Bản hợp đồng khổ A4 để in hoặc "Lưu dưới dạng PDF" */
+    public function in(HopDong $hopdong)
+    {
+        $hopdong->load(['cuDan', 'quanLy', 'phong.tang.toa']);
+
+        return view('hopdong.in', ['hopDong' => $hopdong, 'quayLai' => route('quanly.hopdong.show', $hopdong)]);
     }
 }

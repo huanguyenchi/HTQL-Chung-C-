@@ -29,6 +29,8 @@ class TaiKhoanController extends Controller
         return view('quanly.taikhoan.danh-sach', [
             'users' => $users, 'q' => $q, 'quyen' => $quyen, 'trangThai' => $trangThai,
             'soChoDuyet' => User::where('trangthai', User::CHO_DUYET)->count(),
+            'demTrangThai' => User::selectRaw('trangthai, COUNT(*) AS so')->groupBy('trangthai')->pluck('so', 'trangthai')->all()
+                + ['tat_ca' => User::count()],
         ]);
     }
 
@@ -100,6 +102,13 @@ class TaiKhoanController extends Controller
         $user->update(['trangthai' => User::HOAT_DONG]);
 
         return back()->with('success', 'Đã duyệt tài khoản ' . $user->email . '. Cư dân có thể đăng nhập ngay.');
+    }
+
+    public function duyetTatCa()
+    {
+        $so = User::where('trangthai', User::CHO_DUYET)->update(['trangthai' => User::HOAT_DONG]);
+
+        return back()->with('success', "Đã duyệt {$so} tài khoản. Cư dân có thể đăng nhập ngay.");
     }
 
     private function validated(Request $request, ?User $user = null): array

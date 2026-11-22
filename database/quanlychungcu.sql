@@ -8,7 +8,7 @@ CREATE DATABASE IF NOT EXISTS quanlychungcu CHARACTER SET utf8mb4 COLLATE utf8mb
 USE quanlychungcu;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS hoadon, nuoc, dien, hopdong, phong, tang, toa, users;
+DROP TABLE IF EXISTS thongbao_dadoc, thongbao, hoadon, nuoc, dien, hopdong, phong, tang, toa, users;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- quyen: 1 = quan ly, 2 = cu dan
@@ -41,13 +41,14 @@ CREATE TABLE tang (
     FOREIGN KEY (id_toa) REFERENCES toa(id_toa)
 ) ENGINE=InnoDB;
 
--- id_user: cu dan dang o phong (NULL = phong trong), songuoi: so nguoi dang o
+-- id_user: cu dan dang o phong (NULL = phong trong), songuoi: so nguoi dang o, succhua: so nguoi toi da
 CREATE TABLE phong (
     id_phong INT AUTO_INCREMENT PRIMARY KEY,
     id_tang INT NOT NULL,
     ten_phong VARCHAR(50) NOT NULL,
     id_user INT NULL UNIQUE,
     songuoi TINYINT NOT NULL DEFAULT 0,
+    succhua TINYINT NOT NULL DEFAULT 4,
     UNIQUE (id_tang, ten_phong),
     FOREIGN KEY (id_tang) REFERENCES tang(id_tang),
     FOREIGN KEY (id_user) REFERENCES users(id_user)
@@ -62,6 +63,8 @@ CREATE TABLE hopdong (
     gia INT NOT NULL,
     ngaybatdau DATE NOT NULL,
     ngayketthuc DATE NOT NULL,
+    xacnhan_ql DATETIME NULL,
+    xacnhan_cd DATETIME NULL,
     created_at DATETIME NULL,
     updated_at DATETIME NULL,
     FOREIGN KEY (id_user) REFERENCES users(id_user),
@@ -112,6 +115,35 @@ CREATE TABLE hoadon (
     FOREIGN KEY (id_nuoc) REFERENCES nuoc(id_nuoc)
 ) ENGINE=InnoDB;
 
+-- loai: chung | khancap | baotri | thuphi
+-- Pham vi nhan: id_user co gia tri = gui rieng 1 cu dan; id_toa co gia tri = gui ca toa; ca hai NULL = tat ca cu dan
+CREATE TABLE thongbao (
+    id_thongbao INT AUTO_INCREMENT PRIMARY KEY,
+    id_ql INT NOT NULL,
+    tieude VARCHAR(200) NOT NULL,
+    noidung TEXT NOT NULL,
+    loai VARCHAR(20) NOT NULL DEFAULT 'chung',
+    id_toa INT NULL,
+    id_user INT NULL,
+    ghim TINYINT NOT NULL DEFAULT 0,
+    created_at DATETIME NULL,
+    updated_at DATETIME NULL,
+    FOREIGN KEY (id_ql) REFERENCES users(id_user),
+    FOREIGN KEY (id_toa) REFERENCES toa(id_toa),
+    FOREIGN KEY (id_user) REFERENCES users(id_user)
+) ENGINE=InnoDB;
+
+-- Cu dan nao da doc thong bao nao
+CREATE TABLE thongbao_dadoc (
+    id_thongbao INT NOT NULL,
+    id_user INT NOT NULL,
+    thoigian DATETIME NOT NULL,
+    PRIMARY KEY (id_thongbao, id_user),
+    FOREIGN KEY (id_thongbao) REFERENCES thongbao(id_thongbao) ON DELETE CASCADE,
+    FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- xacnhan_ql / xacnhan_cd: thoi diem ben cho thue / ben thue xac nhan dien tu dong y hop dong (NULL = chua xac nhan)
 -- ---------------- Du lieu mau ----------------
 INSERT INTO users (ten, ngaysinh, email, sdt, stk, ghichu_dangky, password, quyen, trangthai, created_at, updated_at) VALUES
 ('Nguyễn Văn Quản', '1990-05-12', 'admin@chungcu.test', '0901234567', '0123456789 (Vietcombank)', NULL, '$2y$10$uP3QOOHLwjPbR/eknT/DNOIJ01Sks6zBxzQ32vlx4j.ecztZLKDCi', 1, 1, NOW(), NOW()),
@@ -185,3 +217,12 @@ INSERT INTO hoadon (id_phong, id_dien, id_nuoc, thoigian, tienphong, tiendien, t
 (2, 4, 4, '2026-09-01', 5000000, 472500, 135000, 'Phí vệ sinh', 50000, 5657500, 0, NULL, '2026-09-28 08:00:00', '2026-09-28 08:00:00'),
 (13, 5, 5, '2026-08-01', 4000000, 525000, 150000, 'Phí vệ sinh', 50000, 4725000, 1, '2026-09-05 19:30:00', '2026-08-28 08:00:00', '2026-08-28 08:00:00'),
 (13, 6, 6, '2026-09-01', 4000000, 525000, 150000, 'Phí vệ sinh', 50000, 4725000, 0, NULL, '2026-09-28 08:00:00', '2026-09-28 08:00:00');
+
+INSERT INTO thongbao (id_ql, tieude, noidung, loai, id_toa, id_user, ghim, created_at, updated_at) VALUES
+(1, 'Lịch cúp nước bảo trì bồn chứa', 'Ban quản lý sẽ vệ sinh bồn nước tòa A vào 8:00–11:00 sáng Chủ nhật tuần này. Trong thời gian này nước sẽ bị cúp, cư dân vui lòng trữ nước trước.', 'baotri', 1, NULL, 0, NOW() - INTERVAL 2 DAY, NOW() - INTERVAL 2 DAY),
+(1, 'Nhắc thanh toán hóa đơn tháng 09/2026', 'Hạn thanh toán hóa đơn là ngày 5 hằng tháng. Cư dân có thể quét mã QR trong trang Hóa đơn để thanh toán nhanh.', 'thuphi', NULL, NULL, 1, NOW() - INTERVAL 1 DAY, NOW() - INTERVAL 1 DAY),
+(1, 'Diễn tập phòng cháy chữa cháy', 'Toàn bộ chung cư diễn tập PCCC lúc 15:00 thứ Bảy. Khi nghe chuông báo, cư dân di chuyển xuống sảnh theo cầu thang bộ.', 'khancap', NULL, NULL, 0, NOW(), NOW());
+
+-- Hop dong mau: ban quan ly da xac nhan; Mai va Thu da xac nhan, Nam chua
+UPDATE hopdong SET xacnhan_ql = created_at;
+UPDATE hopdong SET xacnhan_cd = created_at WHERE id_hopdong IN (1, 3);

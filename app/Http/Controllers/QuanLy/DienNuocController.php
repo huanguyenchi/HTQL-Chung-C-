@@ -34,6 +34,9 @@ class DienNuocController extends Controller
     {
         return view('quanly.diennuoc.form', [
             'hoaDon' => null,
+            // Hóa đơn chưa thanh toán -> vẫn sửa được chỉ số / đơn giá
+            'choCapNhat' => HoaDon::with('phong.tang.toa')->where('tinhtrang', HoaDon::CHUA_THANH_TOAN)
+                ->orderByDesc('thoigian')->orderBy('id_phong')->limit(20)->get(),
             'phongs' => $this->phongs(),
             'macDinh' => [
                 'thang' => $request->input('thang', now()->subMonth()->format('Y-m')),
@@ -113,8 +116,8 @@ class DienNuocController extends Controller
             $hoadon->update(['khac' => $data['khac'] ?? null] + $this->tinhTien($data));
         });
 
-        return redirect()->route('quanly.hoadon.show', $hoadon)
-            ->with('success', 'Đã cập nhật hóa đơn, tổng tiền mới ' . number_format($hoadon->thanhtien, 0, ',', '.') . ' đ.');
+        return redirect()->route('quanly.diennuoc.create')
+            ->with('success', 'Đã cập nhật hóa đơn #' . $hoadon->id_hoadon . ' (phòng ' . $hoadon->phong->ten_phong . '), tổng tiền mới ' . number_format($hoadon->thanhtien, 0, ',', '.') . ' đ.');
     }
 
     public function chiSoCu(Request $request)

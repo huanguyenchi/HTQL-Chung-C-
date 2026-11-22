@@ -13,7 +13,7 @@
             <p>{{ $sua ? 'Sửa chỉ số hoặc đơn giá khi nhập sai; hệ thống tính lại tổng tiền.' : 'Nhập chỉ số đồng hồ của phòng trong tháng; hệ thống tự tính tiền và lập hóa đơn.' }}</p>
         </div>
         @unless ($sua)
-            <a href="{{ route('quanly.hoadon.index', ['tinhtrang' => 0]) }}" class="btn btn-light-ocean"><i class="bi bi-pencil-square me-1"></i>Cập nhật hóa đơn đã có</a>
+            <a href="#cap-nhat" class="btn btn-light-ocean"><i class="bi bi-pencil-square me-1"></i>Cập nhật hóa đơn đã có</a>
         @endunless
     </div>
 
@@ -123,13 +123,42 @@
                         @unless ($khoa)
                             <button class="btn btn-cta w-100 mt-3 py-2"><i class="bi bi-check2-circle me-1"></i>{{ $sua ? 'Cập nhật hóa đơn' : 'Lưu và lập hóa đơn' }}</button>
                         @endunless
-                        <a href="{{ $sua ? route('quanly.hoadon.show', $hoaDon) : route('quanly.hoadon.index') }}" class="btn btn-light-ocean w-100 mt-2">Quay lại</a>
+                        @if ($sua)<a href="{{ route('quanly.diennuoc.create') }}" class="btn btn-light-ocean w-100 mt-2">Quay lại</a>@endif
                     </div>
                 </div>
             </div>
         </div>
         </fieldset>
     </form>
+
+    @unless ($sua)
+        <div class="card mt-4" id="cap-nhat">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span><i class="bi bi-pencil-square me-1"></i>Cập nhật hóa đơn đã lập</span>
+                <small class="text-muted fw-normal">Chỉ sửa được hóa đơn chưa thanh toán</small>
+            </div>
+            <div class="table-wrap">
+                <table class="table table-ocean table-hover mb-0">
+                    <thead><tr><th>Mã</th><th>Tháng</th><th>Phòng</th><th class="text-end">Tiền điện</th><th class="text-end">Tiền nước</th><th class="text-end">Thành tiền</th><th class="text-end">Thao tác</th></tr></thead>
+                    <tbody>
+                    @forelse ($choCapNhat as $hd)
+                        <tr>
+                            <td class="text-muted">#{{ $hd->id_hoadon }}</td>
+                            <td>{{ $hd->thoigian->format('m/Y') }}</td>
+                            <td class="fw-semibold">{{ $hd->phong->ten_phong }} <small class="text-muted fw-normal">· Tòa {{ $hd->phong->tang->toa->ten_toa }}</small></td>
+                            <td class="text-end money">@vnd($hd->tiendien)</td>
+                            <td class="text-end money">@vnd($hd->tiennuoc)</td>
+                            <td class="text-end money">@vnd($hd->thanhtien)</td>
+                            <td class="text-end"><a href="{{ route('quanly.diennuoc.edit', $hd) }}" class="btn btn-sm btn-light-ocean"><i class="bi bi-pencil me-1"></i>Cập nhật</a></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="7" class="empty"><i class="bi bi-check2-circle"></i>Không có hóa đơn nào cần cập nhật.</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endunless
 @endsection
 
 @push('scripts')

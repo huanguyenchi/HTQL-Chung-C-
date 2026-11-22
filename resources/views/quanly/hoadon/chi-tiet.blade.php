@@ -12,7 +12,6 @@
                         @csrf @method('PATCH')
                         <button class="btn btn-cta py-2"><i class="bi bi-cash-coin me-1"></i>Xác nhận đã thanh toán</button>
                     </form>
-                    <a href="{{ route('quanly.diennuoc.edit', $hoaDon) }}" class="btn btn-light-ocean"><i class="bi bi-pencil me-1"></i>Cập nhật hóa đơn</a>
                 @endif
                 @if ($hopDong)
                     <a href="{{ route('quanly.hopdong.show', $hopDong) }}" class="btn btn-light-ocean"><i class="bi bi-file-earmark-text me-1"></i>Xem hợp đồng</a>

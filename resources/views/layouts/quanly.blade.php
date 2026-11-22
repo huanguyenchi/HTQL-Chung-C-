@@ -15,6 +15,7 @@
         ['section' => 'Cư dân & hợp đồng'],
         ['route' => 'quanly.taikhoan.index', 'match' => 'quanly.taikhoan.*', 'icon' => 'bi-people', 'text' => 'Quản lý tài khoản'],
         ['route' => 'quanly.hopdong.index', 'match' => 'quanly.hopdong.*', 'icon' => 'bi-file-earmark-text', 'text' => 'Quản lý hợp đồng'],
+        ['route' => 'quanly.thongbao.index', 'match' => 'quanly.thongbao.*', 'icon' => 'bi-megaphone', 'text' => 'Quản lý thông báo'],
         ['section' => 'Thu phí'],
         ['route' => 'quanly.diennuoc.create', 'match' => 'quanly.diennuoc.*', 'icon' => 'bi-lightning-charge', 'text' => 'Quản lý điện nước'],
         ['route' => 'quanly.hoadon.index', 'match' => 'quanly.hoadon.*', 'icon' => 'bi-receipt', 'text' => 'Quản lý hóa đơn'],
@@ -40,10 +41,6 @@
                             <span class="badge rounded-pill ms-auto" style="background:var(--ocean-gold);color:var(--ocean-navy)">{{ $soChoDuyet }}</span>
                         @endif
                     </a>
-                    @if ($item['route'] === 'quanly.diennuoc.create' && request()->routeIs('quanly.diennuoc.*', 'quanly.hoadon.*'))
-                        <a href="{{ route('quanly.diennuoc.create') }}" class="side-link sub {{ request()->routeIs('quanly.diennuoc.create') ? 'active' : '' }}">Thêm hóa đơn</a>
-                        <a href="{{ route('quanly.hoadon.index', ['tinhtrang' => 0]) }}" class="side-link sub {{ request()->routeIs('quanly.diennuoc.edit') ? 'active' : '' }}">Cập nhật hóa đơn</a>
-                    @endif
                 @endif
             @endforeach
         </nav>

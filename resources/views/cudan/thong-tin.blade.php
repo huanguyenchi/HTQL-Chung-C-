@@ -1,10 +1,13 @@
 @extends('layouts.cudan')
-@section('title', 'Thông tin cá nhân')
-@section('hero-title', 'Thông tin cá nhân')
-@section('hero-sub', 'Cập nhật số điện thoại và tài khoản ngân hàng để ban quản lý liên hệ khi cần.')
+@section('title', 'Tài khoản cá nhân')
+@section('hero-title', 'Tài khoản cá nhân')
+@section('hero-sub', 'Thông tin liên hệ và mật khẩu đăng nhập của bạn.')
 
 @section('content')
-    <div class="card" style="max-width:820px">
+    <div class="row g-4">
+    <div class="col-lg-7">
+    <div class="card h-100">
+        <div class="card-header"><i class="bi bi-person me-1"></i>Thông tin cá nhân</div>
         <div class="card-body">
             <form method="POST" action="{{ route('cudan.thongtin.update') }}">
                 @csrf @method('PUT')
@@ -35,11 +38,32 @@
                         @error('stk')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
                 </div>
-                <div class="mt-4 d-flex gap-2 flex-wrap">
-                    <button class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Lưu thay đổi</button>
-                    <a href="{{ route('doimatkhau') }}" class="btn btn-light-ocean"><i class="bi bi-key me-1"></i>Đổi mật khẩu</a>
+                <div class="mt-4">
+                    <button class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Lưu thông tin</button>
                 </div>
             </form>
         </div>
+    </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card h-100" id="doi-mat-khau">
+            <div class="card-header"><i class="bi bi-key me-1"></i>Đổi mật khẩu</div>
+            <div class="card-body">
+                <form method="POST" action="{{ route('doimatkhau.update') }}">
+                    @csrf @method('PUT')
+                    @foreach (['matkhau_cu' => 'Mật khẩu hiện tại', 'password' => 'Mật khẩu mới', 'password_confirmation' => 'Nhập lại mật khẩu mới'] as $name => $label)
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ $name }}">{{ $label }}</label>
+                            <input type="password" id="{{ $name }}" name="{{ $name }}" autocomplete="{{ $name === 'matkhau_cu' ? 'current-password' : 'new-password' }}" class="form-control @error($name) is-invalid @enderror">
+                            @error($name)<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                        </div>
+                    @endforeach
+                    <div class="form-text mb-3">Mật khẩu mới cần ít nhất 6 ký tự. Tài khoản do ban quản lý tạo có mật khẩu mặc định 123456 — hãy đổi ngay.</div>
+                    <button class="btn btn-primary"><i class="bi bi-shield-check me-1"></i>Đổi mật khẩu</button>
+                </form>
+            </div>
+        </div>
+    </div>
     </div>
 @endsection

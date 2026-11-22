@@ -5,11 +5,13 @@
 </head>
 <body>
 @php
+    $soTbChuaDoc = \App\Models\ThongBao::soChuaDoc((int) auth()->id());
     $menu = [
         ['route' => 'cudan.trangchu', 'match' => 'cudan.trangchu', 'icon' => 'bi-house', 'text' => 'Trang chủ'],
         ['route' => 'cudan.hopdong.index', 'match' => 'cudan.hopdong.*', 'icon' => 'bi-file-earmark-text', 'text' => 'Hợp đồng'],
         ['route' => 'cudan.hoadon.index', 'match' => 'cudan.hoadon.*', 'icon' => 'bi-receipt', 'text' => 'Hóa đơn'],
-        ['route' => 'cudan.thongtin', 'match' => 'cudan.thongtin*', 'icon' => 'bi-person', 'text' => 'Thông tin cá nhân'],
+        ['route' => 'cudan.thongbao.index', 'match' => 'cudan.thongbao.*', 'icon' => 'bi-bell', 'text' => 'Thông báo'],
+        ['route' => 'cudan.thongtin', 'match' => 'cudan.thongtin*', 'icon' => 'bi-person-gear', 'text' => 'Tài khoản cá nhân'],
     ];
 @endphp
 <nav class="navbar navbar-expand-lg navbar-dark navbar-ocean py-2">
@@ -27,6 +29,7 @@
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs($item['match']) ? 'active' : '' }}" href="{{ route($item['route']) }}">
                             <i class="bi {{ $item['icon'] }} me-1"></i>{{ $item['text'] }}
+                            @if ($item['route'] === 'cudan.thongbao.index' && $soTbChuaDoc > 0)<span class="nav-badge">{{ $soTbChuaDoc }}</span>@endif
                         </a>
                     </li>
                 @endforeach
@@ -38,8 +41,6 @@
                     <i class="bi bi-chevron-down small"></i>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
-                    <li><a class="dropdown-item" href="{{ route('doimatkhau') }}"><i class="bi bi-key me-2"></i>Đổi mật khẩu</a></li>
-                    <li><hr class="dropdown-divider"></li>
                     <li>
                         <form method="POST" action="{{ route('dangxuat') }}">@csrf
                             <button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</button>
@@ -66,6 +67,7 @@
         @yield('content')
     </div>
 </main>
+@include('cudan._chatbot')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 @stack('scripts')
 </body>

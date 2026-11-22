@@ -26,4 +26,27 @@ class HopDongController extends Controller
 
         return view('cudan.hopdong.chi-tiet', ['hopDong' => $hopdong]);
     }
+
+    /** Cư dân (bên thuê) đồng ý và xác nhận hợp đồng */
+    public function xacNhan(\Illuminate\Http\Request $request, HopDong $hopdong)
+    {
+        abort_unless((int) $hopdong->id_user === (int) auth()->id(), 403);
+
+        $request->validate(['dongy' => 'accepted'], ['dongy.accepted' => 'Bạn cần tích vào ô đã đọc và đồng ý với nội dung hợp đồng.']);
+
+        if ($hopdong->xacnhan_cd) {
+            return back()->with('error', 'Bạn đã xác nhận hợp đồng này rồi.');
+        }
+        $hopdong->update(['xacnhan_cd' => now()]);
+
+        return back()->with('success', 'Bạn đã xác nhận đồng ý hợp đồng #' . $hopdong->id_hopdong . '. Có thể tải bản PDF để lưu.');
+    }
+
+    public function in(HopDong $hopdong)
+    {
+        abort_unless((int) $hopdong->id_user === (int) auth()->id(), 403);
+        $hopdong->load(['cuDan', 'quanLy', 'phong.tang.toa']);
+
+        return view('hopdong.in', ['hopDong' => $hopdong, 'quayLai' => route('cudan.hopdong.show', $hopdong)]);
+    }
 }

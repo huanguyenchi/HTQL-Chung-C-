@@ -6,6 +6,22 @@
         <div><h1>Quản lý phòng</h1><p>Phòng trống, phòng đang có người ở và cư dân ở từng phòng.</p></div>
         <a href="{{ route('quanly.phong.create', ['id_tang' => $idTang]) }}" class="btn btn-cta"><i class="bi bi-plus-lg me-1"></i>Thêm phòng</a>
     </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="stat"><span class="icon"><i class="bi bi-door-open"></i></span>
+                <div class="label">Tổng số phòng</div><div class="value">{{ (int) $tk->tong_phong }}</div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat"><span class="icon"><i class="bi bi-house-check"></i></span>
+                <div class="label">Phòng có người ở</div><div class="value">{{ (int) $tk->phong_co_nguoi }}</div>
+                <small class="text-muted">{{ (int) $tk->tong_phong - (int) $tk->phong_co_nguoi }} phòng trống</small></div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat dark"><span class="icon"><i class="bi bi-people"></i></span>
+                <div class="label">Cư dân đang ở</div><div class="value">{{ (int) $tk->so_cu_dan }} <small class="fs-6 fw-normal" style="color:var(--ocean-mist)">người</small></div></div>
+        </div>
+    </div>
+
     <div class="card">
         <form class="filter-bar" method="GET">
             <select name="id_toa" class="form-select" onchange="this.form.id_tang.value='';this.form.submit()">
@@ -25,9 +41,14 @@
                     </optgroup>
                 @endforeach
             </select>
+            <select name="tinhtrang" class="form-select" onchange="this.form.submit()">
+                <option value="">Mọi tình trạng</option>
+                <option value="dango" @selected($tinhTrang === 'dango')>Đang có người ở</option>
+                <option value="trong" @selected($tinhTrang === 'trong')>Phòng trống</option>
+            </select>
             <input type="search" name="q" value="{{ $q }}" class="form-control" placeholder="Tên phòng hoặc tên cư dân...">
             <button class="btn btn-primary"><i class="bi bi-search me-1"></i>Tìm</button>
-            @if ($q || $idToa || $idTang)<a href="{{ route('quanly.phong.index') }}" class="btn btn-light-ocean">Bỏ lọc</a>@endif
+            @if ($q || $idToa || $idTang || $tinhTrang)<a href="{{ route('quanly.phong.index') }}" class="btn btn-light-ocean">Bỏ lọc</a>@endif
         </form>
         <div class="table-wrap">
             <table class="table table-ocean table-hover">
@@ -46,7 +67,13 @@
                                 <span class="text-muted">—</span>
                             @endif
                         </td>
-                        <td class="text-center">{{ $phong->songuoi ?: '—' }}</td>
+                        <td class="text-center">
+                            @if ($phong->songuoi > 0)
+                                <span class="fw-semibold"><i class="bi bi-people me-1" style="color:var(--ocean-cyan)"></i>{{ $phong->songuoi }} người</span>
+                            @else
+                                <span class="text-muted">—</span>
+                            @endif
+                        </td>
                         <td>
                             @if ($phong->cuDan)
                                 <span class="chip chip-active">Đang có người ở</span>

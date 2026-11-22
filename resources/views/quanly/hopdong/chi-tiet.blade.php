@@ -8,8 +8,9 @@
             <h1>Chi tiết hợp đồng</h1>
         </div>
         <div class="no-print">
-            <button onclick="window.print()" class="btn btn-light-ocean"><i class="bi bi-printer me-1"></i>In</button>
+            <a href="{{ route('quanly.hopdong.in', $hopDong) }}" target="_blank" class="btn btn-cta"><i class="bi bi-file-earmark-pdf me-1"></i>Xuất PDF / In</a>
         </div>
     </div>
     @include('hopdong._chitiet')
+    @include('hopdong._xacnhan', ['vaiTro' => 'quanly'])
 @endsection

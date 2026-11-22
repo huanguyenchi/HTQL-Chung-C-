@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // Trợ lý ảo cho cư dân. Để trống CHATBOT_API_KEY -> chatbot vẫn chạy, trả lời theo luật có sẵn.
+    // Key Gemini (AIza... hoặc AQ....) hoặc key Claude (sk-ant-...): tự nhận ra loại key.
+    'chatbot' => [
+        'api_key' => env('CHATBOT_API_KEY'),
+        'provider' => env('CHATBOT_PROVIDER'),   // gemini | claude, để trống = tự đoán theo key
+        'model' => env('CHATBOT_MODEL'),         // để trống = dùng model mặc định
+    ],
+
 ];

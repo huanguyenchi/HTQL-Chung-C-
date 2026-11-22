@@ -83,6 +83,11 @@ class XacThucController extends Controller
 
     public function hienDoiMatKhau()
     {
+        // Cư dân: đổi mật khẩu nằm chung trang "Tài khoản cá nhân"
+        if (! auth()->user()->isQuanLy()) {
+            return redirect()->to(route('cudan.thongtin') . '#doi-mat-khau');
+        }
+
         return view('xacthuc.doi-mat-khau');
     }
 

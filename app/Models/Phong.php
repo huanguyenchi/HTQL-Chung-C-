@@ -9,7 +9,7 @@ class Phong extends Model
     protected $table = 'phong';
     protected $primaryKey = 'id_phong';
     public $timestamps = false;
-    protected $fillable = ['id_tang', 'ten_phong', 'id_user', 'songuoi'];
+    protected $fillable = ['id_tang', 'ten_phong', 'id_user', 'songuoi', 'succhua'];
 
     public function tang()
     {

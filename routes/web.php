@@ -39,9 +39,16 @@ Route::prefix('quan-ly')->name('quanly.')->middleware(['auth', 'quyen:1'])->grou
 
     Route::patch('taikhoan/{user}/khoa', [QuanLy\TaiKhoanController::class, 'khoa'])->name('taikhoan.khoa');
     Route::patch('taikhoan/{user}/duyet', [QuanLy\TaiKhoanController::class, 'duyet'])->name('taikhoan.duyet');
+    Route::post('taikhoan/duyet-tat-ca', [QuanLy\TaiKhoanController::class, 'duyetTatCa'])->name('taikhoan.duyettatca');
     Route::resource('taikhoan', QuanLy\TaiKhoanController::class)->except(['show', 'destroy'])->parameters(['taikhoan' => 'user']);
 
     Route::resource('hopdong', QuanLy\HopDongController::class)->only(['index', 'create', 'store', 'show']);
+    Route::patch('hopdong/{hopdong}/xac-nhan', [QuanLy\HopDongController::class, 'xacNhan'])->name('hopdong.xacnhan');
+    Route::get('hopdong/{hopdong}/pdf', [QuanLy\HopDongController::class, 'in'])->name('hopdong.in');
+
+    // Quản lý thông báo
+    Route::patch('thongbao/{thongbao}/ghim', [QuanLy\ThongBaoController::class, 'ghim'])->name('thongbao.ghim');
+    Route::resource('thongbao', QuanLy\ThongBaoController::class);
 
     // Quản lý điện nước: Thêm hóa đơn, Cập nhật hóa đơn
     Route::get('diennuoc/chiso-cu', [QuanLy\DienNuocController::class, 'chiSoCu'])->name('diennuoc.chisocu');
@@ -53,6 +60,7 @@ Route::prefix('quan-ly')->name('quanly.')->middleware(['auth', 'quyen:1'])->grou
     Route::get('hoadon', [QuanLy\HoaDonController::class, 'index'])->name('hoadon.index');
     Route::get('hoadon/{hoadon}', [QuanLy\HoaDonController::class, 'show'])->name('hoadon.show');
     Route::patch('hoadon/{hoadon}/thanh-toan', [QuanLy\HoaDonController::class, 'thanhToan'])->name('hoadon.thanhtoan');
+    Route::post('hoadon/nhac-no', [QuanLy\HoaDonController::class, 'nhacNo'])->name('hoadon.nhacno');
 });
 
 // ---------- Cư dân (quyen = 2) ----------
@@ -62,6 +70,18 @@ Route::prefix('cu-dan')->name('cudan.')->middleware(['auth', 'quyen:2'])->group(
     Route::put('/thong-tin', [CuDan\ThongTinController::class, 'update'])->name('thongtin.update');
     Route::get('/hopdong', [CuDan\HopDongController::class, 'index'])->name('hopdong.index');
     Route::get('/hopdong/{hopdong}', [CuDan\HopDongController::class, 'show'])->name('hopdong.show');
+    Route::patch('/hopdong/{hopdong}/xac-nhan', [CuDan\HopDongController::class, 'xacNhan'])->name('hopdong.xacnhan');
+    Route::get('/hopdong/{hopdong}/pdf', [CuDan\HopDongController::class, 'in'])->name('hopdong.in');
     Route::get('/hoadon', [CuDan\HoaDonController::class, 'index'])->name('hoadon.index');
     Route::get('/hoadon/{hoadon}', [CuDan\HoaDonController::class, 'show'])->name('hoadon.show');
+
+    // Thông báo
+    Route::get('/thongbao', [CuDan\ThongBaoController::class, 'index'])->name('thongbao.index');
+    Route::post('/thongbao/doc-tat-ca', [CuDan\ThongBaoController::class, 'docTatCa'])->name('thongbao.doctatca');
+    Route::get('/thongbao/{thongbao}', [CuDan\ThongBaoController::class, 'show'])->name('thongbao.show');
+
+    // Trợ lý ảo (chatbot)
+    Route::get('/chatbot', [CuDan\ChatbotController::class, 'batDau'])->name('chatbot.batdau');
+    Route::post('/chatbot', [CuDan\ChatbotController::class, 'hoi'])->middleware('throttle:20,1')->name('chatbot.hoi');
+    Route::delete('/chatbot', [CuDan\ChatbotController::class, 'xoa'])->name('chatbot.xoa');
 });

@@ -20,7 +20,7 @@
         </form>
         <div class="table-wrap">
             <table class="table table-ocean table-hover">
-                <thead><tr><th>Mã</th><th>Cư dân</th><th>Phòng</th><th class="text-end">Giá / tháng</th><th>Thời hạn</th><th>Tình trạng</th><th class="text-end">Thao tác</th></tr></thead>
+                <thead><tr><th>Mã</th><th>Cư dân</th><th>Phòng</th><th class="text-end">Giá / tháng</th><th>Thời hạn</th><th>Tình trạng</th><th>Xác nhận</th><th class="text-end">Thao tác</th></tr></thead>
                 <tbody>
                 @forelse ($hopDongs as $hd)
                     <tr>
@@ -30,12 +30,20 @@
                         <td class="text-end money">@vnd($hd->gia)</td>
                         <td class="text-nowrap">{{ $hd->ngaybatdau->format('d/m/Y') }} – {{ $hd->ngayketthuc->format('d/m/Y') }}</td>
                         <td>@include('hopdong._trangthai', ['hopDong' => $hd])</td>
+                        <td>
+                            @if ($hd->daXacNhanDu())
+                                <span class="chip chip-paid" title="Hai bên đã xác nhận"><i class="bi bi-check2-all me-1"></i>Đủ 2 bên</span>
+                            @else
+                                <span class="chip chip-warn" title="Đang chờ xác nhận"><i class="bi bi-hourglass-split me-1"></i>Chờ {{ $hd->xacnhan_ql ? 'cư dân' : 'quản lý' }}</span>
+                            @endif
+                        </td>
                         <td class="text-end text-nowrap">
                             <a href="{{ route('quanly.hopdong.show', $hd) }}" class="btn btn-sm btn-light-ocean">Xem</a>
+                            <a href="{{ route('quanly.hopdong.in', $hd) }}" target="_blank" class="btn btn-sm btn-light-ocean" title="Xuất PDF / In hợp đồng #{{ $hd->id_hopdong }}"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</a>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="empty"><i class="bi bi-file-earmark-text"></i>Không tìm thấy hợp đồng nào.</td></tr>
+                    <tr><td colspan="8" class="empty"><i class="bi bi-file-earmark-text"></i>Không tìm thấy hợp đồng nào.</td></tr>
                 @endforelse
                 </tbody>
             </table>

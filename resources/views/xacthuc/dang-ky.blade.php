@@ -5,30 +5,14 @@
     @include('chung.dau-trang')
 </head>
 <body>
-<div class="auth-wrap">
-    <section class="auth-art">
-        <span class="bubble" style="width:260px;height:260px;right:-60px;top:-60px"></span>
-        <span class="bubble" style="width:90px;height:90px;right:30%;top:38%"></span>
-        <span class="bubble" style="width:150px;height:150px;left:-40px;bottom:12%"></span>
-        <div class="brand p-0"><span class="brand-icon"><i class="bi bi-water"></i></span><span>Ocean Residence</span></div>
-        <div>
-            <h1>Đăng ký làm cư dân.</h1>
-            <p class="mt-3">Điền thông tin của bạn, ban quản lý sẽ kiểm tra và duyệt tài khoản. Sau khi được duyệt, bạn đăng nhập để xem hợp đồng và thanh toán hóa đơn.</p>
-        </div>
-        <div class="glass">
-            <div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-list-check text-warning"></i><strong>Quy trình</strong></div>
-            <ol class="small mb-0 ps-3" style="color:var(--ocean-mist)">
-                <li>Gửi thông tin đăng ký</li>
-                <li>Ban quản lý kiểm tra và duyệt</li>
-                <li>Đăng nhập bằng email và mật khẩu đã tạo</li>
-            </ol>
-        </div>
-    </section>
+<div class="dn-nen">
+    @include('xacthuc._nen')
+    <main class="dn-giua">
+        <div class="dn-the rong">
+            <div class="dn-logo"><span class="brand-icon"><i class="bi bi-buildings"></i></span><span>Ocean Residence</span></div>
 
-    <section class="auth-form">
-        <div class="auth-card" style="max-width:520px">
-            <h2 class="mb-1">Đăng ký tài khoản</h2>
-            <p class="text-muted mb-4">Thông tin được gửi đến ban quản lý để duyệt.</p>
+            <h1 class="dn-tieude">Đăng ký cư dân</h1>
+            <p class="text-muted text-center mb-4">Điền thông tin của bạn, ban quản lý sẽ kiểm tra và duyệt tài khoản.</p>
 
             <form method="POST" action="{{ route('dangky.post') }}" novalidate>
                 @csrf
@@ -80,14 +64,15 @@
                         @error('dongy')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
                 </div>
-                <button class="btn btn-cta w-100 py-2 mt-4"><i class="bi bi-send me-1"></i> Gửi đăng ký</button>
+                <button class="btn btn-primary dn-nut w-100 py-2 mt-4"><i class="bi bi-send me-1"></i> Gửi đăng ký</button>
             </form>
 
             <p class="text-center text-muted mt-4 mb-0">
                 Đã có tài khoản? <a href="{{ route('dangnhap') }}" class="fw-semibold">Đăng nhập</a>
             </p>
         </div>
-    </section>
+        <p class="dn-chan">© {{ date('Y') }} Ocean Residence · Quản lý chung cư nhẹ như sóng</p>
+    </main>
 </div>
 </body>
 </html>
