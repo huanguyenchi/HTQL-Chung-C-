@@ -19,7 +19,14 @@ Nếu cài mới từ đầu: chỉ cần import `database/quanlychungcu.sql` (�
 
 - **Quản lý phòng → Thêm / Sửa phòng:** mục **Người ở cùng (ngoài chủ hộ)**, bấm **Thêm người** để khai báo họ tên, năm sinh, quan hệ với chủ hộ, số điện thoại; nút ✕ để xóa. **Số người ở tự tính** = chủ hộ + người ở cùng.
 - Phòng chưa có chủ hộ thì không khai báo người ở cùng được. Không lưu số CCCD (dữ liệu nhạy cảm).
-- **Cư dân → Tài khoản cá nhân:** xem danh sách người ở cùng phòng (chỉ xem).
+- **Cư dân → Tài khoản cá nhân:** xem danh sách người ở cùng phòng; không sửa trực tiếp mà gửi **đề nghị**.
+
+## Cập nhật CSDL lần 4 (cư dân đề nghị, quản lý duyệt người ở cùng)
+Chạy sau lần 3: phpMyAdmin → CSDL `quanlychungcu` → **Import** → `database/capnhat_yeucau_thanhvien.sql` → **Go** (1 lần).
+
+- **Cư dân:** trang Tài khoản cá nhân → **Đề nghị thêm người** (họ tên, năm sinh, quan hệ, SĐT, ghi chú) hoặc nút **Báo chuyển đi** cạnh từng người. Xem lại các đề nghị đã gửi (Chờ duyệt / Đã duyệt / Từ chối + lý do), hủy được khi còn chờ duyệt.
+- **Quản lý:** menu *Quản lý phòng* hiện số đề nghị chờ duyệt; đầu trang phòng có khung **Đề nghị thay đổi người ở cùng** với nút **Duyệt** / **Từ chối** (ghi lý do). Duyệt thì danh sách người ở và số người ở của phòng tự cập nhật.
+- Duyệt hoặc từ chối đều tự gửi **thông báo riêng** cho cư dân.
 
 ## Hợp đồng: xuất PDF và xác nhận của hai bên
 - Danh sách hợp đồng có nút **PDF** cạnh nút Xem: mở bản hợp đồng khổ A4 (quốc hiệu, điều khoản, giá bằng chữ, khung xác nhận hai bên) → bấm **Lưu PDF / In** → chọn máy in *Lưu dưới dạng PDF*.

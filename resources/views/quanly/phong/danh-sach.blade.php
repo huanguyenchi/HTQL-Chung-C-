@@ -6,6 +6,51 @@
         <div><h1>Quản lý phòng</h1><p>Phòng trống, phòng đang có người ở và cư dân ở từng phòng.</p></div>
         <a href="{{ route('quanly.phong.create', ['id_tang' => $idTang]) }}" class="btn btn-cta"><i class="bi bi-plus-lg me-1"></i>Thêm phòng</a>
     </div>
+    @if ($yeuCaus->count())
+        <div class="card mb-3" id="de-nghi" style="border-color:var(--ocean-gold)">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-person-lines-fill"></i>Đề nghị thay đổi người ở cùng chờ duyệt
+                <span class="badge rounded-pill" style="background:var(--ocean-gold);color:var(--ocean-navy)">{{ $yeuCaus->count() }}</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-ocean align-middle mb-0">
+                    <thead><tr><th>Phòng</th><th>Chủ hộ gửi</th><th>Đề nghị</th><th>Ghi chú</th><th class="text-end">Xử lý</th></tr></thead>
+                    <tbody>
+                    @foreach ($yeuCaus as $yc)
+                        <tr>
+                            <td class="fw-semibold">{{ $yc->phong->ten_phong }}<div class="small text-muted fw-normal">Tòa {{ $yc->phong->tang->toa->ten_toa }}</div></td>
+                            <td>{{ $yc->nguoiGui->ten }}<div class="small text-muted">{{ $yc->created_at?->format('H:i d/m/Y') }}</div></td>
+                            <td>
+                                @if ($yc->laThem())
+                                    <span class="chip chip-active mb-1"><i class="bi bi-person-plus me-1"></i>Thêm người</span>
+                                    <div><strong>{{ $yc->hoten }}</strong> · {{ $yc->quanhe }}{{ $yc->namsinh ? ' · ' . $yc->namsinh : '' }}{{ $yc->sdt ? ' · ' . $yc->sdt : '' }}</div>
+                                @else
+                                    <span class="chip chip-warn mb-1"><i class="bi bi-box-arrow-right me-1"></i>Chuyển đi</span>
+                                    <div><strong>{{ $yc->hoten }}</strong>{{ $yc->quanhe ? ' · ' . $yc->quanhe : '' }}</div>
+                                @endif
+                            </td>
+                            <td class="small" style="max-width:220px">{{ $yc->ghichu ?: '—' }}</td>
+                            <td class="text-end">
+                                <div class="d-flex flex-wrap justify-content-end gap-1">
+                                    <form method="POST" action="{{ route('quanly.yeucautv.duyet', $yc) }}">
+                                        @csrf @method('PATCH')
+                                        <button class="btn btn-sm btn-primary"><i class="bi bi-check2 me-1"></i>Duyệt</button>
+                                    </form>
+                                    <form method="POST" action="{{ route('quanly.yeucautv.tuchoi', $yc) }}" class="d-flex gap-1">
+                                        @csrf @method('PATCH')
+                                        <input name="lydo_tuchoi" class="form-control form-control-sm" style="width:150px" maxlength="255" placeholder="Lý do (nếu có)" aria-label="Lý do từ chối">
+                                        <button class="btn btn-sm btn-outline-danger">Từ chối</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+
     <div class="row g-3 mb-3">
         <div class="col-md-4">
             <div class="stat"><span class="icon"><i class="bi bi-door-open"></i></span>

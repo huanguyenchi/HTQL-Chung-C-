@@ -6,6 +6,7 @@
 <body>
 @php
     $soChoDuyet = \App\Models\User::where('trangthai', \App\Models\User::CHO_DUYET)->count();
+    $soDeNghiTv = \App\Models\YeuCauThanhVien::choDuyet()->count();
     $menu = [
         ['route' => 'quanly.tongquan', 'match' => 'quanly.tongquan', 'icon' => 'bi-grid-1x2', 'text' => 'Tổng quan'],
         ['section' => 'Tòa nhà'],
@@ -37,6 +38,9 @@
                 @else
                     <a href="{{ route($item['route']) }}" class="side-link {{ request()->routeIs($item['match']) ? 'active' : '' }}">
                         <i class="bi {{ $item['icon'] }}"></i> {{ $item['text'] }}
+                        @if ($item['route'] === 'quanly.phong.index' && $soDeNghiTv > 0)
+                            <span class="badge rounded-pill ms-auto" style="background:var(--ocean-gold);color:var(--ocean-navy)" title="Đề nghị người ở cùng chờ duyệt">{{ $soDeNghiTv }}</span>
+                        @endif
                         @if ($item['route'] === 'quanly.taikhoan.index' && $soChoDuyet > 0)
                             <span class="badge rounded-pill ms-auto" style="background:var(--ocean-gold);color:var(--ocean-navy)">{{ $soChoDuyet }}</span>
                         @endif

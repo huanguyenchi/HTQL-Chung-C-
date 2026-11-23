@@ -27,6 +27,12 @@ class Phong extends Model
         return $this->hasMany(ThanhVien::class, 'id_phong', 'id_phong')->orderBy('id_thanhvien');
     }
 
+    /** Số người ở = chủ hộ (nếu có) + người ở cùng */
+    public function capNhatSoNguoi(): void
+    {
+        $this->update(['songuoi' => ($this->id_user ? 1 : 0) + $this->thanhViens()->count()]);
+    }
+
     public function hopDongs()
     {
         return $this->hasMany(HopDong::class, 'id_phong', 'id_phong');

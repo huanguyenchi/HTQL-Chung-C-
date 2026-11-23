@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Phong;
 use App\Models\Tang;
 use App\Models\ThanhVien;
+use App\Models\YeuCauThanhVien;
 use App\Models\Toa;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -44,6 +45,7 @@ class PhongController extends Controller
             ->paginate(12)->withQueryString();
 
         return view('quanly.phong.danh-sach', [
+            'yeuCaus' => YeuCauThanhVien::choDuyet()->with(['phong.tang.toa', 'nguoiGui'])->oldest()->get(),
             'phongs' => $phongs, 'q' => $q, 'idToa' => $idToa, 'idTang' => $idTang, 'tinhTrang' => $tinhTrang, 'tk' => $tk,
             'toas' => Toa::with(['tangs' => fn ($t) => $t->orderBy('ten_tang')])->orderBy('ten_toa')->get(),
         ]);

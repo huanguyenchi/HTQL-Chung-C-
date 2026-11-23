@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\CuDan;
 
 use App\Http\Controllers\Controller;
+use App\Models\YeuCauThanhVien;
 use Illuminate\Http\Request;
 
 class ThongTinController extends Controller
@@ -14,6 +15,7 @@ class ThongTinController extends Controller
         return view('cudan.thong-tin', [
             'user' => $user,
             'phong' => $user->phong()->with(['tang.toa', 'thanhViens'])->first(),
+            'yeuCaus' => YeuCauThanhVien::where('id_user', $user->id_user)->latest()->limit(10)->get(),
         ]);
     }
 

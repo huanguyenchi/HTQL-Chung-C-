@@ -36,6 +36,8 @@ Route::prefix('quan-ly')->name('quanly.')->middleware(['auth', 'quyen:1'])->grou
     Route::resource('toa', QuanLy\ToaController::class)->except(['show', 'destroy']);
     Route::resource('tang', QuanLy\TangController::class)->except(['show', 'destroy']);
     Route::resource('phong', QuanLy\PhongController::class)->except(['show', 'destroy']);
+    Route::patch('yeucau-thanhvien/{yeucau}/duyet', [QuanLy\YeuCauThanhVienController::class, 'duyet'])->name('yeucautv.duyet');
+    Route::patch('yeucau-thanhvien/{yeucau}/tu-choi', [QuanLy\YeuCauThanhVienController::class, 'tuChoi'])->name('yeucautv.tuchoi');
 
     Route::patch('taikhoan/{user}/khoa', [QuanLy\TaiKhoanController::class, 'khoa'])->name('taikhoan.khoa');
     Route::patch('taikhoan/{user}/duyet', [QuanLy\TaiKhoanController::class, 'duyet'])->name('taikhoan.duyet');
@@ -68,6 +70,8 @@ Route::prefix('cu-dan')->name('cudan.')->middleware(['auth', 'quyen:2'])->group(
     Route::get('/trang-chu', [CuDan\TrangChuController::class, 'index'])->name('trangchu');
     Route::get('/thong-tin', [CuDan\ThongTinController::class, 'edit'])->name('thongtin');
     Route::put('/thong-tin', [CuDan\ThongTinController::class, 'update'])->name('thongtin.update');
+    Route::post('/thanhvien/de-nghi', [CuDan\ThanhVienController::class, 'guiYeuCau'])->name('thanhvien.denghi');
+    Route::delete('/thanhvien/de-nghi/{yeucau}', [CuDan\ThanhVienController::class, 'huy'])->name('thanhvien.huy');
     Route::get('/hopdong', [CuDan\HopDongController::class, 'index'])->name('hopdong.index');
     Route::get('/hopdong/{hopdong}', [CuDan\HopDongController::class, 'show'])->name('hopdong.show');
     Route::patch('/hopdong/{hopdong}/xac-nhan', [CuDan\HopDongController::class, 'xacNhan'])->name('hopdong.xacnhan');
