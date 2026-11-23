@@ -11,3 +11,4 @@
 {{-- Hiệu ứng: ẩn các khối chờ hiệu ứng trượt lên; tự hiện lại sau 2,5 giây nếu JS lỗi --}}
 <script>document.documentElement.classList.add('hu-js');setTimeout(function(){document.documentElement.classList.add('hu-xong')},2500);</script>
 <script src="{{ asset('js/hieuung.js') }}?v={{ filemtime(public_path('js/hieuung.js')) }}" defer></script>
+<script src="{{ asset('js/matkhau.js') }}?v={{ filemtime(public_path('js/matkhau.js')) }}" defer></script>

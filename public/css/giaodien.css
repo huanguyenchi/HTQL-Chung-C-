@@ -559,3 +559,12 @@ body { background:
 @media print {
     .hu-muc, .hu-js :is(.page-head, .stat, .card, .hd-tab, .tq-loc, .tk-tabs, .dn-the), .bd-cho * { opacity: 1 !important; animation: none !important; }
 }
+
+/* ===== Nút con mắt hiện / ẩn mật khẩu (public/js/matkhau.js) ===== */
+.o-matkhau { position: relative; }
+.o-matkhau .form-control { padding-right: 2.75rem; }
+.o-matkhau .form-control.is-invalid { padding-right: 4.5rem; background-position: right 2.6rem center; }
+.nut-mat { position: absolute; top: 50%; right: .55rem; transform: translateY(-50%); border: 0; background: transparent;
+    color: var(--ocean-muted, #6b7f8f); padding: .25rem .4rem; line-height: 1; border-radius: 8px; font-size: 1.05rem; }
+.nut-mat:hover, .nut-mat:focus-visible { color: var(--ocean-brand); background: rgba(0, 180, 216, .1); }
+input::-ms-reveal, input::-ms-clear { display: none; } /* bỏ con mắt mặc định của Edge để không bị trùng */
