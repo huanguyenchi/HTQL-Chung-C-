@@ -81,7 +81,12 @@
                                 <span class="chip chip-muted">Trống</span>
                             @endif
                         </td>
-                        <td class="text-end"><a href="{{ route('quanly.phong.edit', $phong) }}" class="btn btn-sm btn-light-ocean"><i class="bi bi-pencil me-1"></i>Sửa</a></td>
+                        <td class="text-end text-nowrap">
+                            @unless ($phong->cuDan)
+                                <a href="{{ route('quanly.phong.edit', $phong) }}" class="btn btn-sm btn-cta me-1"><i class="bi bi-person-plus me-1"></i>Xếp cư dân</a>
+                            @endunless
+                            <a href="{{ route('quanly.phong.edit', $phong) }}" class="btn btn-sm btn-light-ocean"><i class="bi bi-pencil me-1"></i>Sửa</a>
+                        </td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="empty"><i class="bi bi-door-open"></i>Không tìm thấy phòng nào.</td></tr>

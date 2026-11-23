@@ -58,6 +58,22 @@ class PhongController extends Controller
 
     public function store(Request $request)
     {
+        // Nhập trùng tên một phòng đã có trong tầng: không tạo phòng mới mà chuyển sang sửa phòng đó
+        $phongCo = Phong::with('cuDan')
+            ->where('id_tang', $request->input('id_tang'))
+            ->where('ten_phong', trim((string) $request->input('ten_phong')))
+            ->first();
+
+        if ($phongCo && ! $phongCo->id_user) {
+            return redirect()->route('quanly.phong.edit', $phongCo)->withInput()
+                ->with('info', 'Phòng ' . $phongCo->ten_phong . ' đã có sẵn và đang trống. Thông tin bạn vừa nhập đã được chuyển sang đây, kiểm tra lại rồi bấm Lưu để xếp cư dân vào phòng.');
+        }
+
+        if ($phongCo) {
+            return back()->withInput()->withErrors(['ten_phong' => 'Phòng ' . $phongCo->ten_phong . ' đã có và đang có cư dân ' . $phongCo->cuDan->ten
+                . ' ở. Muốn đổi cư dân thì bấm Sửa ở phòng ' . $phongCo->ten_phong . ' trong danh sách phòng.']);
+        }
+
         $data = $this->validated($request);
         $phong = DB::transaction(fn () => Phong::create($this->luuCuDanMoi($data)));
 
