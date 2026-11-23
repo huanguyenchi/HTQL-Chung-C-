@@ -71,7 +71,7 @@
                 Đã có tài khoản? <a href="{{ route('dangnhap') }}" class="fw-semibold">Đăng nhập</a>
             </p>
         </div>
-        <p class="dn-chan">© {{ date('Y') }} Ocean Residence · Quản lý chung cư nhẹ như sóng</p>
+        <p class="dn-chan">© {{ date('Y') }} Ocean Residence</p>
     </main>
 </div>
 </body>
