@@ -66,4 +66,37 @@
         </div>
     </div>
     </div>
+
+    @if ($phong)
+        <div class="card mt-4">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span><i class="bi bi-people me-1"></i>Người ở cùng phòng {{ $phong->ten_phong }}</span>
+                <span class="small text-muted">Tổng cộng <strong>{{ $phong->songuoi }}</strong> người</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-ocean align-middle mb-0">
+                    <thead><tr><th>Họ tên</th><th>Năm sinh</th><th>Quan hệ</th><th>Số điện thoại</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td class="fw-semibold">{{ $user->ten }}</td>
+                            <td>{{ $user->ngaysinh?->format('Y') ?? '—' }}</td>
+                            <td><span class="chip chip-active">Chủ hộ</span></td>
+                            <td>{{ $user->sdt ?: '—' }}</td>
+                        </tr>
+                        @foreach ($phong->thanhViens as $tv)
+                            <tr>
+                                <td>{{ $tv->hoten }}</td>
+                                <td>{{ $tv->namsinh ?? '—' }}</td>
+                                <td>{{ $tv->quanhe }}</td>
+                                <td>{{ $tv->sdt ?: '—' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-body pt-2 pb-3 small text-muted">
+                <i class="bi bi-info-circle me-1"></i>Danh sách do ban quản lý khai báo. Có người chuyển đến hoặc chuyển đi, vui lòng báo ban quản lý để cập nhật.
+            </div>
+        </div>
+    @endif
 @endsection

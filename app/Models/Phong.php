@@ -21,6 +21,12 @@ class Phong extends Model
         return $this->belongsTo(User::class, 'id_user', 'id_user');
     }
 
+    /** Người ở cùng phòng (không tính chủ hộ) */
+    public function thanhViens()
+    {
+        return $this->hasMany(ThanhVien::class, 'id_phong', 'id_phong')->orderBy('id_thanhvien');
+    }
+
     public function hopDongs()
     {
         return $this->hasMany(HopDong::class, 'id_phong', 'id_phong');

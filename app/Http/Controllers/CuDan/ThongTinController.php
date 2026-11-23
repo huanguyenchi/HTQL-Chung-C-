@@ -9,7 +9,12 @@ class ThongTinController extends Controller
 {
     public function edit()
     {
-        return view('cudan.thong-tin', ['user' => auth()->user()]);
+        $user = auth()->user();
+
+        return view('cudan.thong-tin', [
+            'user' => $user,
+            'phong' => $user->phong()->with(['tang.toa', 'thanhViens'])->first(),
+        ]);
     }
 
     public function update(Request $request)

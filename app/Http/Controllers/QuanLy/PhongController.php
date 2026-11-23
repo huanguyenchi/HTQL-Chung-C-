@@ -5,11 +5,13 @@ namespace App\Http\Controllers\QuanLy;
 use App\Http\Controllers\Controller;
 use App\Models\Phong;
 use App\Models\Tang;
+use App\Models\ThanhVien;
 use App\Models\Toa;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class PhongController extends Controller
 {
@@ -75,20 +77,30 @@ class PhongController extends Controller
         }
 
         $data = $this->validated($request);
-        $phong = DB::transaction(fn () => Phong::create($this->luuCuDanMoi($data)));
+        $phong = DB::transaction(function () use ($data) {
+            $phong = Phong::create($this->luuCuDanMoi($data));
+            $this->luuThanhVien($phong, $data['thanhvien']);
+
+            return $phong;
+        });
 
         return redirect()->route('quanly.phong.index')->with('success', 'Đã thêm phòng ' . $phong->ten_phong . '.' . $this->thongBaoMatKhau($data));
     }
 
     public function edit(Phong $phong)
     {
+        $phong->load('thanhViens');
+
         return view('quanly.phong.form', ['phong' => $phong, 'toas' => $this->toas(), 'cuDans' => $this->cuDans($phong)]);
     }
 
     public function update(Request $request, Phong $phong)
     {
         $data = $this->validated($request, $phong);
-        DB::transaction(fn () => $phong->update($this->luuCuDanMoi($data)));
+        DB::transaction(function () use ($phong, $data) {
+            $phong->update($this->luuCuDanMoi($data));
+            $this->luuThanhVien($phong, $data['thanhvien']);
+        });
 
         return redirect()->route('quanly.phong.index')->with('success', 'Đã cập nhật phòng ' . $phong->ten_phong . '.' . $this->thongBaoMatKhau($data));
     }
@@ -133,16 +145,38 @@ class PhongController extends Controller
             $data['id_user'] = $cuDan->id_user;
         }
 
-        $data['songuoi'] = (int) ($data['songuoi'] ?? 0);
+        // Số người ở = chủ hộ (nếu có) + những người ở cùng đã khai báo
+        $data['songuoi'] = (empty($data['id_user']) ? 0 : 1) + count($data['thanhvien']);
 
         return collect($data)->only(['id_tang', 'ten_phong', 'id_user', 'songuoi'])->all();
+    }
+
+    /** Ghi lại danh sách người ở cùng: xóa danh sách cũ rồi thêm theo form */
+    private function luuThanhVien(Phong $phong, array $dsThanhVien): void
+    {
+        $phong->thanhViens()->delete();
+
+        foreach ($dsThanhVien as $tv) {
+            $phong->thanhViens()->create([
+                'hoten' => $tv['hoten'],
+                'namsinh' => $tv['namsinh'] ?? null ?: null,
+                'quanhe' => $tv['quanhe'],
+                'sdt' => $tv['sdt'] ?? null ?: null,
+            ]);
+        }
     }
 
     private function validated(Request $request, ?Phong $phong = null): array
     {
         $moi = $request->input('id_user') === 'moi';
 
-        return $request->validate([
+        // Bỏ những dòng người ở cùng để trống hoàn toàn (bấm "Thêm người" nhưng không nhập)
+        $request->merge(['thanhvien' => collect($request->input('thanhvien', []))
+            ->map(fn ($tv) => array_map(fn ($v) => is_string($v) ? trim($v) : $v, (array) $tv))
+            ->filter(fn ($tv) => collect($tv)->contains(fn ($v) => $v !== null && $v !== ''))
+            ->values()->all()]);
+
+        $data = $request->validate([
             'id_tang' => 'required|exists:tang,id_tang',
             'ten_phong' => [
                 'required', 'string', 'max:50',
@@ -155,8 +189,11 @@ class PhongController extends Controller
                 Rule::exists('users', 'id_user')->where('quyen', User::CU_DAN),
                 Rule::unique('phong', 'id_user')->ignore($phong?->id_phong, 'id_phong'),
             ],
-            // Số người ở: nhập bao nhiêu cũng được; phòng có cư dân thì ít nhất 1 người
-            'songuoi' => ['required', 'integer', $request->filled('id_user') ? 'min:1' : 'min:0', 'max:127'],
+            'thanhvien' => ['array', 'max:20'],
+            'thanhvien.*.hoten' => ['required', 'string', 'max:100'],
+            'thanhvien.*.namsinh' => ['nullable', 'integer', 'min:1900', 'max:' . date('Y')],
+            'thanhvien.*.quanhe' => ['required', 'string', 'max:30'],
+            'thanhvien.*.sdt' => ['nullable', 'regex:/^0\d{9}$/'],
             'moi_ten' => [$moi ? 'required' : 'nullable', 'string', 'max:100'],
             'moi_ngaysinh' => ['nullable', 'date', 'before:today'],
             'moi_email' => [$moi ? 'required' : 'nullable', 'email', 'max:100', 'unique:users,email'],
@@ -169,9 +206,21 @@ class PhongController extends Controller
             'moi_sdt.regex' => 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.',
             'ten_phong.unique' => 'Tầng này đã có phòng cùng tên.',
             'id_user.unique' => 'Cư dân này đang ở phòng khác.',
-            'songuoi.required' => 'Vui lòng nhập số người ở.',
-            'songuoi.min' => $request->filled('id_user') ? 'Phòng có cư dân thì số người ở phải từ 1 trở lên.' : 'Số người ở không được âm.',
-            'songuoi.max' => 'Số người ở quá lớn.',
+            'thanhvien.max' => 'Một phòng khai báo tối đa 20 người ở cùng.',
+            'thanhvien.*.hoten.required' => 'Nhập họ tên người ở cùng.',
+            'thanhvien.*.quanhe.required' => 'Nhập quan hệ với chủ hộ.',
+            'thanhvien.*.namsinh.*' => 'Năm sinh không hợp lệ.',
+            'thanhvien.*.sdt.regex' => 'Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0.',
         ]);
+
+        if (empty($data['id_user']) && count($data['thanhvien'] ?? [])) {
+            throw ValidationException::withMessages([
+                'thanhvien' => 'Phòng chưa có chủ hộ nên chưa khai báo được người ở cùng. Hãy chọn cư dân đang ở trước.',
+            ]);
+        }
+
+        $data['thanhvien'] = $data['thanhvien'] ?? [];
+
+        return $data;
     }
 }

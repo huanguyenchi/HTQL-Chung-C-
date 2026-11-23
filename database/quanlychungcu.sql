@@ -8,7 +8,7 @@ CREATE DATABASE IF NOT EXISTS quanlychungcu CHARACTER SET utf8mb4 COLLATE utf8mb
 USE quanlychungcu;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS thongbao_dadoc, thongbao, hoadon, nuoc, dien, hopdong, phong, tang, toa, users;
+DROP TABLE IF EXISTS thongbao_dadoc, thongbao, hoadon, nuoc, dien, hopdong, thanhvien, phong, tang, toa, users;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- quyen: 1 = quan ly, 2 = cu dan
@@ -52,6 +52,18 @@ CREATE TABLE phong (
     UNIQUE (id_tang, ten_phong),
     FOREIGN KEY (id_tang) REFERENCES tang(id_tang),
     FOREIGN KEY (id_user) REFERENCES users(id_user)
+) ENGINE=InnoDB;
+
+-- Nguoi o cung phong voi chu ho; quanhe: Vo, Chong, Con, Bo, Me, Nguoi thue chung...
+-- songuoi cua phong = chu ho + so thanh vien
+CREATE TABLE thanhvien (
+    id_thanhvien INT AUTO_INCREMENT PRIMARY KEY,
+    id_phong INT NOT NULL,
+    hoten VARCHAR(100) NOT NULL,
+    namsinh SMALLINT NULL,
+    quanhe VARCHAR(30) NOT NULL,
+    sdt VARCHAR(15) NULL,
+    FOREIGN KEY (id_phong) REFERENCES phong(id_phong) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE hopdong (
@@ -188,6 +200,15 @@ INSERT INTO phong (id_tang, ten_phong) VALUES
 UPDATE phong SET id_user = 2, songuoi = 3 WHERE id_phong = 1;
 UPDATE phong SET id_user = 3, songuoi = 2 WHERE id_phong = 2;
 UPDATE phong SET id_user = 4, songuoi = 4 WHERE id_phong = 13;
+
+-- Nguoi o cung phong
+INSERT INTO thanhvien (id_phong, hoten, namsinh, quanhe, sdt) VALUES
+(1, 'Nguyễn Văn Hùng', 1990, 'Chồng', '0912000111'),
+(1, 'Nguyễn Gia Bảo', 2018, 'Con', NULL),
+(2, 'Trần Minh Khang', 2001, 'Người thuê chung', '0934000222'),
+(13, 'Phạm Văn Lộc', 1965, 'Bố', NULL),
+(13, 'Lê Thị Hoa', 1968, 'Mẹ', NULL),
+(13, 'Phạm Minh Tú', 2006, 'Em', '0978000333');
 
 INSERT INTO hopdong (id_user, id_ql, id_phong, noidung, gia, ngaybatdau, ngayketthuc, created_at, updated_at) VALUES
 (2, 1, 1, 'Thuê căn hộ A101, đặt cọc 1 tháng, thanh toán trước ngày 5 hằng tháng.', 4500000, '2026-04-01', '2027-03-31', NOW(), NOW()),

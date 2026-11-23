@@ -14,6 +14,13 @@ Nếu cài mới từ đầu: chỉ cần import `database/quanlychungcu.sql` (�
 ## Cập nhật CSDL lần 2 (xác nhận hợp đồng)
 Đã import CSDL từ trước: phpMyAdmin → CSDL `quanlychungcu` → **Import** → file `database/capnhat_xacnhan_hopdong.sql` → **Go** (1 lần).
 
+## Cập nhật CSDL lần 3 (người ở cùng phòng)
+Đã import CSDL từ trước: phpMyAdmin → CSDL `quanlychungcu` → **Import** → file `database/capnhat_thanhvien.sql` → **Go** (1 lần). Cài mới thì chỉ cần `quanlychungcu.sql`.
+
+- **Quản lý phòng → Thêm / Sửa phòng:** mục **Người ở cùng (ngoài chủ hộ)**, bấm **Thêm người** để khai báo họ tên, năm sinh, quan hệ với chủ hộ, số điện thoại; nút ✕ để xóa. **Số người ở tự tính** = chủ hộ + người ở cùng.
+- Phòng chưa có chủ hộ thì không khai báo người ở cùng được. Không lưu số CCCD (dữ liệu nhạy cảm).
+- **Cư dân → Tài khoản cá nhân:** xem danh sách người ở cùng phòng (chỉ xem).
+
 ## Hợp đồng: xuất PDF và xác nhận của hai bên
 - Danh sách hợp đồng có nút **PDF** cạnh nút Xem: mở bản hợp đồng khổ A4 (quốc hiệu, điều khoản, giá bằng chữ, khung xác nhận hai bên) → bấm **Lưu PDF / In** → chọn máy in *Lưu dưới dạng PDF*.
 - Khi quản lý lập hợp đồng, bên cho thuê được ghi nhận xác nhận ngay; cư dân nhận thông báo, vào trang hợp đồng tích "đã đọc và đồng ý" rồi bấm **Tôi đồng ý và xác nhận hợp đồng**.

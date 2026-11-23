@@ -8,7 +8,7 @@
             <h1>{{ $phong->exists ? 'Sửa phòng ' . $phong->ten_phong : 'Thêm phòng mới' }}</h1>
         </div>
     </div>
-    <div class="card" style="max-width:560px">
+    <div class="card" style="max-width:780px">
         <div class="card-body">
             <form method="POST" action="{{ $phong->exists ? route('quanly.phong.update', $phong) : route('quanly.phong.store') }}">
                 @csrf
@@ -48,16 +48,6 @@
                     <div class="form-text">Danh sách chỉ gồm cư dân <strong>chưa được xếp phòng</strong>. Chọn "Thêm cư dân mới" để nhập người mới, hoặc để trống nếu phòng chưa có người ở.</div>
                     @error('id_user')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                 </div>
-                <div class="mb-3">
-                    <label class="form-label" for="songuoi">Số người ở</label>
-                    <div class="input-group" style="max-width:220px">
-                        <input type="number" id="songuoi" name="songuoi" min="0" value="{{ old('songuoi', $phong->songuoi ?? 0) }}" class="form-control @error('songuoi') is-invalid @enderror">
-                        <span class="input-group-text">người</span>
-                    </div>
-                    <div class="form-text">Tính cả chủ hộ và người ở cùng. Phòng trống thì để 0.</div>
-                    @error('songuoi')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                </div>
-
                 <div id="cudan-moi" class="p-3 mb-4 rounded-3" style="background:var(--ocean-mist);{{ old('id_user') === 'moi' ? '' : 'display:none' }}">
                     <div class="fw-bold mb-2" style="color:var(--ocean-navy)"><i class="bi bi-person-plus me-1"></i>Thông tin cư dân mới</div>
                     <div class="row g-2">
@@ -86,6 +76,32 @@
                         </div>
                     </div>
                 </div>
+                @php
+                    $dsTv = old('thanhvien', $phong->thanhViens->map->only(['hoten', 'namsinh', 'quanhe', 'sdt'])->all());
+                @endphp
+                <div id="o-thanhvien" class="mb-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <div>
+                            <div class="form-label mb-0">Người ở cùng <span class="text-muted fw-normal">(ngoài chủ hộ)</span></div>
+                            <div class="form-text mt-0">Số người ở: <strong id="tong-nguoi">0</strong> người (chủ hộ + người ở cùng), hệ thống tự tính.</div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-light-ocean" id="them-tv"><i class="bi bi-person-plus me-1"></i>Thêm người</button>
+                    </div>
+                    @error('thanhvien')<div class="alert alert-danger py-2 small mb-2">{{ $message }}</div>@enderror
+                    <div id="ds-tv">
+                        @foreach ($dsTv as $i => $tv)
+                            @include('quanly.phong._thanhvien', ['i' => $i, 'tv' => $tv])
+                        @endforeach
+                    </div>
+                    <div id="tv-trong" class="text-muted small border rounded-3 p-3 text-center" @if (count($dsTv)) style="display:none" @endif>
+                        Chưa khai báo người ở cùng. Bấm <strong>Thêm người</strong> nếu chủ hộ ở cùng gia đình hoặc người thuê chung.
+                    </div>
+                    <datalist id="ds-quanhe">
+                        @foreach (\App\Models\ThanhVien::QUAN_HE as $qh)<option value="{{ $qh }}">@endforeach
+                    </datalist>
+                    <template id="mau-tv">@include('quanly.phong._thanhvien', ['i' => '__i__', 'tv' => []])</template>
+                </div>
+
                 <button class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Lưu</button>
                 <a href="{{ route('quanly.phong.index') }}" class="btn btn-light-ocean">Hủy</a>
             </form>
@@ -95,11 +111,41 @@
 
 @push('scripts')
 <script>
-    document.getElementById('id_user').addEventListener('change', function () {
-        document.getElementById('cudan-moi').style.display = this.value === 'moi' ? '' : 'none';
-        // Chọn cư dân mà số người đang là 0 -> gợi ý 1
-        var o = document.getElementById('songuoi');
-        if (this.value && (parseInt(o.value, 10) || 0) < 1) o.value = 1;
-    });
+    (function () {
+        var chon = document.getElementById('id_user');
+        var ds = document.getElementById('ds-tv');
+        var trong = document.getElementById('tv-trong');
+        var mau = document.getElementById('mau-tv').innerHTML;
+        var dem = ds.children.length + 1000; // chỉ số cho dòng mới, không trùng dòng cũ
+
+        function capNhat() {
+            var soTv = ds.querySelectorAll('.tv-dong').length;
+            document.getElementById('tong-nguoi').textContent = (chon.value ? 1 : 0) + soTv;
+            trong.style.display = soTv ? 'none' : '';
+        }
+
+        chon.addEventListener('change', function () {
+            document.getElementById('cudan-moi').style.display = this.value === 'moi' ? '' : 'none';
+            capNhat();
+        });
+
+        document.getElementById('them-tv').addEventListener('click', function () {
+            var khung = document.createElement('div');
+            khung.innerHTML = mau.replace(/__i__/g, dem++);
+            var dong = khung.firstElementChild;
+            ds.appendChild(dong);
+            dong.querySelector('input').focus();
+            capNhat();
+        });
+
+        ds.addEventListener('click', function (e) {
+            var nut = e.target.closest('.xoa-tv');
+            if (!nut) return;
+            nut.closest('.tv-dong').remove();
+            capNhat();
+        });
+
+        capNhat();
+    })();
 </script>
 @endpush
