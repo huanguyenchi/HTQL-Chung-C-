@@ -144,6 +144,8 @@ class PhongController extends Controller
                 'password' => self::MAT_KHAU_MAC_DINH,
                 'quyen' => User::CU_DAN,
                 'trangthai' => User::HOAT_DONG,
+                'nguon' => 'quanly',
+                'id_nguoitao' => auth()->id(),
             ]);
             $data['id_user'] = $cuDan->id_user;
         }

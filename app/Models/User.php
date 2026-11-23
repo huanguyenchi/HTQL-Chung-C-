@@ -19,7 +19,8 @@ class User extends Authenticatable
     protected $table = 'users';
     protected $primaryKey = 'id_user';
 
-    protected $fillable = ['ten', 'ngaysinh', 'gioitinh', 'email', 'sdt', 'stk', 'ghichu_dangky', 'password', 'quyen', 'trangthai'];
+    protected $fillable = ['ten', 'ngaysinh', 'gioitinh', 'email', 'sdt', 'stk', 'ghichu_dangky', 'password', 'quyen', 'trangthai',
+        'nguon', 'id_nguoitao', 'duyet_ketqua', 'id_nguoiduyet', 'duyet_luc'];
 
     protected $hidden = ['password'];
 
@@ -27,6 +28,7 @@ class User extends Authenticatable
     {
         return [
             'ngaysinh' => 'date',
+            'duyet_luc' => 'datetime',
             'password' => 'hashed',
             'quyen' => 'integer',
             'trangthai' => 'integer',
@@ -48,6 +50,22 @@ class User extends Authenticatable
     public function choDuyet(): bool
     {
         return (int) $this->trangthai === self::CHO_DUYET;
+    }
+
+    /** Cư dân tự đăng ký trên web (phải được duyệt) */
+    public function tuDangKy(): bool
+    {
+        return $this->nguon === 'dangky';
+    }
+
+    public function nguoiTao()
+    {
+        return $this->belongsTo(User::class, 'id_nguoitao', 'id_user');
+    }
+
+    public function nguoiDuyet()
+    {
+        return $this->belongsTo(User::class, 'id_nguoiduyet', 'id_user');
     }
 
     public function phong()

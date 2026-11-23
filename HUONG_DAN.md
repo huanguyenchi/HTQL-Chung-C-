@@ -34,6 +34,19 @@ Chạy sau lần 3: phpMyAdmin → CSDL `quanlychungcu` → **Import** → `data
 - Giới tính (Nam / Nữ / Khác, bắt buộc chọn) có ở: trang **Đăng ký**, **Quản lý tài khoản** (thêm/sửa), **Thêm cư dân mới** trong form phòng, **Tài khoản cá nhân** của cư dân.
 - Hiện cạnh họ tên trong danh sách tài khoản và trên **bản PDF hợp đồng** (bên thuê).
 
+## Cập nhật CSDL lần 6 (phân loại tài khoản tự đăng ký / quản lý tạo)
+Đã import CSDL từ trước: **Import** `database/capnhat_nguon_taikhoan.sql` (1 lần).
+
+- Mỗi tài khoản ghi **cách tạo**: *Tự đăng ký* (cư dân đăng ký trên web, phải được duyệt) hoặc *Quản lý tạo* (tạo ở Quản lý tài khoản hoặc khi xếp phòng, dùng được ngay, ghi ai tạo).
+- Khi duyệt / từ chối, hệ thống lưu **ai duyệt và lúc nào**.
+- Trang **Quản lý tài khoản**: 3 thẻ thống kê (tự đăng ký: đã duyệt · chờ duyệt · từ chối; quản lý tạo; đã duyệt trong tháng), lọc theo **Cách tạo**, cột **Cách tạo / duyệt**.
+
+## Dữ liệu mẫu nhiều hơn
+Sau các file cập nhật ở trên: **Import** `database/dulieu_mau_them.sql`. Chạy lại nhiều lần cũng không bị trùng.
+Thêm: tòa C, tầng 4–5 → **60 phòng** (47 phòng có người, ~100 người ở), 1 quản lý nữa (`hanh.ql@chungcu.test`), ~60 tài khoản cư dân
+(tự đăng ký / quản lý tạo / chờ duyệt / bị từ chối / đã chuyển đi), ~50 hợp đồng (có hợp đồng sắp hết hạn, chờ cư dân xác nhận, hợp đồng cũ),
+~250 hóa đơn từ 05/2026 đến 10/2026 (có người nợ nhiều tháng), 15+ thông báo, người ở cùng, đề nghị chờ duyệt. Mật khẩu tất cả: `123456`.
+
 ## Hợp đồng: xuất PDF và xác nhận của hai bên
 - Danh sách hợp đồng có nút **PDF** cạnh nút Xem: mở bản hợp đồng khổ A4 (quốc hiệu, điều khoản, giá bằng chữ, khung xác nhận hai bên) → bấm **Lưu PDF / In** → chọn máy in *Lưu dưới dạng PDF*.
 - Khi quản lý lập hợp đồng, bên cho thuê được ghi nhận xác nhận ngay; cư dân nhận thông báo, vào trang hợp đồng tích "đã đọc và đồng ý" rồi bấm **Tôi đồng ý và xác nhận hợp đồng**.
@@ -55,9 +68,11 @@ Trên mọi trang cư dân có nút chat tròn ở góc phải dưới. Cư dân
 
 Chatbot trả lời bằng **dữ liệu thật của chính cư dân đang đăng nhập** (không xem được dữ liệu người khác), kèm nút đi thẳng tới hóa đơn / mã QR / hợp đồng. Khi mở trang, nó tự nhắc nếu có hóa đơn chưa thanh toán hoặc hợp đồng sắp hết hạn.
 
+**Tốc độ:** câu hỏi về hóa đơn, điện nước, hợp đồng, thanh toán, liên hệ… được trả lời **ngay** bằng dữ liệu (không chờ AI). Chỉ câu ngoài các chủ đề này mới hỏi AI; AI lỗi thì 3 phút sau mới thử lại.
+
 **Hai chế độ:**
 1. *Mặc định (không cần cấu hình, không cần internet):* hiểu câu hỏi theo từ khóa và tự tính toán (so sánh điện nước với tháng trước, tổng tiền nợ…).
-2. *Chế độ AI (tùy chọn):* mở file `.env`, thêm dòng `CHATBOT_API_KEY=...` rồi dán key vào. Dùng được **key Gemini** (bắt đầu bằng `AIza`, lấy miễn phí ở https://aistudio.google.com/apikey) hoặc **key Claude** (bắt đầu bằng `sk-ant-`, lấy ở https://console.anthropic.com). Hệ thống tự nhận ra loại key. Chatbot sẽ trả lời tự nhiên hơn, hiểu cả câu hỏi phức tạp. Nếu mất mạng, hết hạn mức hoặc key lỗi, chatbot tự quay về chế độ mặc định (lỗi được ghi vào `storage/logs/laravel.log`). Muốn chọn model cụ thể thì thêm `CHATBOT_MODEL=` (vd. `gemini-3.8-flash`); nếu Google đổi tên model, chatbot tự tìm model Flash còn dùng được. Nếu XAMPP báo lỗi chứng chỉ SSL (cURL error 60), cần khai báo `curl.cainfo` trong `php.ini`.
+2. *Chế độ AI (tùy chọn):* mở file `.env`, thêm dòng `CHATBOT_API_KEY=...` rồi dán key vào. Dùng được **key Gemini** (bắt đầu bằng `AIza`, lấy miễn phí ở https://aistudio.google.com/apikey) hoặc **key Claude** (bắt đầu bằng `sk-ant-`, lấy ở https://console.anthropic.com). Hệ thống tự nhận ra loại key. Chatbot sẽ trả lời tự nhiên hơn, hiểu cả câu hỏi phức tạp. Nếu mất mạng, hết hạn mức hoặc key lỗi, chatbot tự quay về chế độ mặc định (lỗi được ghi vào `storage/logs/laravel.log`). Muốn chọn model cụ thể thì thêm `CHATBOT_MODEL=` (mặc định `gemini-3.5-flash-lite`, trả lời khoảng 2–7 giây; các bản không có chữ *lite* chậm 15–25 giây và hay quá tải); nếu Google đổi tên model, chatbot tự tìm model Flash còn dùng được. Nếu XAMPP báo lỗi chứng chỉ SSL (cURL error 60), cần khai báo `curl.cainfo` trong `php.ini`.
 
 File liên quan: `app/Services/TroLyAo.php` (bộ não), `app/Http/Controllers/CuDan/ChatbotController.php`, `resources/views/cudan/_chatbot.blade.php` (khung chat), cuối file `public/css/giaodien.css`, mục `chatbot` trong `config/services.php`.
 

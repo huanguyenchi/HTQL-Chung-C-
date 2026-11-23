@@ -67,7 +67,7 @@ class XacThucController extends Controller
         ]);
 
         unset($data['dongy']);
-        User::create($data + ['quyen' => User::CU_DAN, 'trangthai' => User::CHO_DUYET]);
+        User::create($data + ['quyen' => User::CU_DAN, 'trangthai' => User::CHO_DUYET, 'nguon' => 'dangky']);
 
         return redirect()->route('dangnhap')->with(
             'success',

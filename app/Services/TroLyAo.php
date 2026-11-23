@@ -29,6 +29,9 @@ class TroLyAo
     private Collection $hoaDons;
     private Collection $thongBaos;
 
+    /** Khóa cache: AI vừa lỗi -> tạm không gọi AI để cư dân không phải chờ */
+    private const KHOA_AI_NGHI = 'chatbot.ai_tam_nghi';
+
     public function __construct(User $user)
     {
         $this->user = $user;
@@ -56,16 +59,22 @@ class TroLyAo
     public function traLoi(string $cauHoi, array $lichSu = []): array
     {
         $traLoiLuat = $this->traLoiTheoLuat($cauHoi);
+        $hieuDuoc = $this->doanYDinh($this->chuanHoa($cauHoi)) !== null;
 
-        if (config('services.chatbot.api_key')) {
+        // Câu hỏi thuộc chủ đề có sẵn (hóa đơn, điện nước, hợp đồng...) -> trả lời ngay bằng dữ liệu, không chờ AI.
+        // Chỉ hỏi AI với câu ngoài chủ đề, và bỏ qua AI vài phút sau khi AI vừa lỗi / quá tải.
+        if (! $hieuDuoc && config('services.chatbot.api_key') && ! Cache::has(self::KHOA_AI_NGHI)) {
             $textAi = $this->hoiAi($cauHoi, $lichSu);
+            if ($textAi === null) {
+                Cache::put(self::KHOA_AI_NGHI, true, now()->addMinutes(3));
+            }
             if ($textAi !== null) {
                 // Giữ nút bấm + gợi ý của phần luật để cư dân bấm nhanh
                 return ['text' => $textAi, 'nguon' => 'ai'] + $traLoiLuat;
             }
 
             // AI tạm lỗi mà câu hỏi nằm ngoài các chủ đề có sẵn -> báo rõ thay vì "chưa hiểu"
-            if ($this->doanYDinh($this->chuanHoa($cauHoi)) === null) {
+            if (! $hieuDuoc) {
                 return ['text' => "Trợ lý AI đang bận hoặc mất kết nối, bạn thử hỏi lại sau ít phút nhé 🙏\nTrong lúc chờ, mình vẫn trả lời được về **hóa đơn, tiền điện nước, hợp đồng, thanh toán** và **liên hệ ban quản lý**.", 'nguon' => 'luat'] + $traLoiLuat;
             }
         }
@@ -411,7 +420,7 @@ class TroLyAo
         $res = Http::withHeaders([
             'x-api-key' => config('services.chatbot.api_key'),
             'anthropic-version' => '2023-06-01',
-        ])->timeout(25)->post('https://api.anthropic.com/v1/messages', [
+        ])->connectTimeout(5)->timeout(15)->post('https://api.anthropic.com/v1/messages', [
             'model' => $this->tenModel('claude', 'claude-haiku-5-5'),
             'max_tokens' => 600,
             'system' => $this->nhacLenhHeThong(),
@@ -431,17 +440,17 @@ class TroLyAo
 
     private function hoiGemini(array $messages): ?string
     {
-        $chinh = Cache::get('chatbot.gemini_model') ?: $this->tenModel('gemini', 'gemini-3.8-flash');
+        $chinh = Cache::get('chatbot.gemini_model') ?: $this->tenModel('gemini', 'gemini-3.5-flash-lite');
         $daThu = [];
 
-        // Thử model chính; nếu model không còn (404), quá tải (503) hoặc hết lượt (429) thì đổi model khác, tối đa 3 lần
-        for ($lan = 0, $model = $chinh; $model && $lan < 3; $lan++) {
+        // Thử model chính; nếu model không còn (404), quá tải (503) hoặc hết lượt (429) thì đổi model khác, tối đa 2 lần
+        for ($lan = 0, $model = $chinh; $model && $lan < 2; $lan++) {
             $daThu[] = $model;
             $res = $this->goiGemini($model, $messages);
 
             if ($res->successful()) {
                 if ($model !== $chinh && ! $this->tenModelCauHinh()) {
-                    Cache::put('chatbot.gemini_model', $model, now()->addMinutes(30));
+                    Cache::put('chatbot.gemini_model', $model, now()->addHours(6));
                 }
 
                 $text = collect($res->json('candidates.0.content.parts', []))
@@ -466,7 +475,7 @@ class TroLyAo
     private function goiGemini(string $model, array $messages)
     {
         return Http::withHeaders(['x-goog-api-key' => trim((string) config('services.chatbot.api_key'))])
-            ->timeout(30)
+            ->connectTimeout(5)->timeout(12)
             ->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent", [
                 'system_instruction' => ['parts' => [['text' => $this->nhacLenhHeThong()]]],
                 // Gemini gọi vai trò trợ lý là "model"
@@ -478,12 +487,12 @@ class TroLyAo
             ]);
     }
 
-    /** Hỏi Google danh sách model, chọn model "flash" mới nhất chưa thử (ưu tiên bản thường, sau đó bản lite). */
+    /** Hỏi Google danh sách model, chọn model "flash" mới nhất chưa thử (ưu tiên bản lite cho nhanh). */
     private function timModelGemini(array $boQua = []): ?string
     {
         $ds = Cache::remember('chatbot.gemini_ds_model', now()->addHours(6), function () {
             $res = Http::withHeaders(['x-goog-api-key' => trim((string) config('services.chatbot.api_key'))])
-                ->timeout(15)->get('https://generativelanguage.googleapis.com/v1beta/models', ['pageSize' => 1000]);
+                ->connectTimeout(5)->timeout(6)->get('https://generativelanguage.googleapis.com/v1beta/models', ['pageSize' => 1000]);
 
             if (! $res->successful()) {
                 return [];
@@ -498,7 +507,8 @@ class TroLyAo
                 ->filter(fn ($n) => str_starts_with($n, 'gemini-') && str_contains($n, 'flash')
                     && ! preg_match('/tts|image|audio|live|embedding|exp|preview|thinking/', $n))
                 ->sort(function ($a, $b) use ($phienBan) {
-                    $lite = (int) str_contains($a, 'lite') <=> (int) str_contains($b, 'lite');
+                    // Ưu tiên bản "lite": trả lời ~2 giây, bản thường hay quá tải và chậm 15-25 giây
+                    $lite = (int) str_contains($b, 'lite') <=> (int) str_contains($a, 'lite');
 
                     return $lite !== 0 ? $lite : version_compare($phienBan($b), $phienBan($a));
                 })

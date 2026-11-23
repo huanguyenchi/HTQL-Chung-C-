@@ -14,6 +14,8 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- quyen: 1 = quan ly, 2 = cu dan
 -- trangthai: 1 = hoat dong, 0 = bi khoa, 2 = cho duyet
 -- gioitinh: Nam | Nữ | Khác
+-- nguon: dangky = cu dan tu dang ky (phai duyet) | quanly = quan ly tao truc tiep; id_nguoitao: quan ly da tao
+-- duyet_ketqua: duyet | tuchoi; id_nguoiduyet, duyet_luc: ai duyet / tu choi, luc nao
 CREATE TABLE users (
     id_user INT AUTO_INCREMENT PRIMARY KEY,
     ten VARCHAR(100) NOT NULL,
@@ -26,6 +28,11 @@ CREATE TABLE users (
     password VARCHAR(255) NOT NULL,
     quyen TINYINT NOT NULL DEFAULT 2,
     trangthai TINYINT NOT NULL DEFAULT 1,
+    nguon VARCHAR(10) NOT NULL DEFAULT 'quanly',
+    id_nguoitao INT NULL,
+    duyet_ketqua VARCHAR(10) NULL,
+    id_nguoiduyet INT NULL,
+    duyet_luc DATETIME NULL,
     created_at DATETIME NULL,
     updated_at DATETIME NULL
 ) ENGINE=InnoDB;
@@ -190,6 +197,10 @@ INSERT INTO users (ten, ngaysinh, gioitinh, email, sdt, stk, ghichu_dangky, pass
 ('Lê Hoàng Nam', '1995-11-02', 'Nam', 'nam@chungcu.test', '0923456789', NULL, NULL, '$2y$10$uP3QOOHLwjPbR/eknT/DNOIJ01Sks6zBxzQ32vlx4j.ecztZLKDCi', 2, 1, NOW(), NOW()),
 ('Phạm Minh Thư', '2000-07-15', 'Nữ', 'thu@chungcu.test', '0934567890', NULL, NULL, '$2y$10$uP3QOOHLwjPbR/eknT/DNOIJ01Sks6zBxzQ32vlx4j.ecztZLKDCi', 2, 1, NOW(), NOW()),
 ('Võ Thanh Tùng', '1999-09-09', 'Nam', 'tung@chungcu.test', '0945678901', NULL, 'Mình muốn thuê phòng B102 từ đầu tháng 11, đi 2 người.', '$2y$10$uP3QOOHLwjPbR/eknT/DNOIJ01Sks6zBxzQ32vlx4j.ecztZLKDCi', 2, 2, NOW(), NOW());
+
+-- Tai khoan co ghi chu dang ky la cu dan tu dang ky; cac tai khoan khac do quan ly (id 1) tao
+UPDATE users SET nguon = 'dangky' WHERE ghichu_dangky IS NOT NULL;
+UPDATE users SET id_nguoitao = 1 WHERE nguon = 'quanly' AND id_user <> 1;
 
 INSERT INTO toa (ten_toa) VALUES ('A'), ('B');
 
