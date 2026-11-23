@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class XacThucController extends Controller
 {
@@ -52,6 +53,7 @@ class XacThucController extends Controller
         $data = $request->validate([
             'ten' => 'required|string|max:100',
             'ngaysinh' => 'nullable|date|before:today',
+            'gioitinh' => ['required', Rule::in(User::GIOI_TINH)],
             'email' => 'required|email|max:100|unique:users,email',
             'sdt' => ['required', 'regex:/^0\d{9}$/'],
             'stk' => 'nullable|string|max:30',
@@ -60,6 +62,7 @@ class XacThucController extends Controller
             'dongy' => 'accepted',
         ], [
             'sdt.regex' => 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.',
+            'gioitinh.required' => 'Vui lòng chọn giới tính.',
             'dongy.accepted' => 'Bạn cần xác nhận thông tin là chính xác.',
         ]);
 

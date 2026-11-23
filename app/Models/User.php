@@ -19,7 +19,7 @@ class User extends Authenticatable
     protected $table = 'users';
     protected $primaryKey = 'id_user';
 
-    protected $fillable = ['ten', 'ngaysinh', 'email', 'sdt', 'stk', 'ghichu_dangky', 'password', 'quyen', 'trangthai'];
+    protected $fillable = ['ten', 'ngaysinh', 'gioitinh', 'email', 'sdt', 'stk', 'ghichu_dangky', 'password', 'quyen', 'trangthai'];
 
     protected $hidden = ['password'];
 
@@ -42,6 +42,8 @@ class User extends Authenticatable
     {
         return $this->isQuanLy() ? 'Quản lý' : 'Cư dân';
     }
+
+    public const GIOI_TINH = ['Nam', 'Nữ', 'Khác'];
 
     public function choDuyet(): bool
     {

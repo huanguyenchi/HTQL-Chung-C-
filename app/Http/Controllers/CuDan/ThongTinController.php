@@ -4,7 +4,9 @@ namespace App\Http\Controllers\CuDan;
 
 use App\Http\Controllers\Controller;
 use App\Models\YeuCauThanhVien;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ThongTinController extends Controller
 {
@@ -25,10 +27,12 @@ class ThongTinController extends Controller
         $data = $request->validate([
             'ten' => 'required|string|max:100',
             'ngaysinh' => 'nullable|date|before:today',
+            'gioitinh' => ['required', Rule::in(User::GIOI_TINH)],
             'sdt' => ['required', 'regex:/^0\d{9}$/'],
             'stk' => 'nullable|string|max:30',
         ], [
             'sdt.regex' => 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.',
+            'gioitinh.required' => 'Vui lòng chọn giới tính.',
         ]);
 
         $request->user()->update($data);

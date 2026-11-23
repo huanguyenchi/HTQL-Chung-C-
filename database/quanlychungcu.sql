@@ -13,10 +13,12 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 -- quyen: 1 = quan ly, 2 = cu dan
 -- trangthai: 1 = hoat dong, 0 = bi khoa, 2 = cho duyet
+-- gioitinh: Nam | Nữ | Khác
 CREATE TABLE users (
     id_user INT AUTO_INCREMENT PRIMARY KEY,
     ten VARCHAR(100) NOT NULL,
     ngaysinh DATE NULL,
+    gioitinh VARCHAR(5) NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     sdt VARCHAR(15) NOT NULL,
     stk VARCHAR(30) NULL,
@@ -182,12 +184,12 @@ CREATE TABLE thongbao_dadoc (
 
 -- xacnhan_ql / xacnhan_cd: thoi diem ben cho thue / ben thue xac nhan dien tu dong y hop dong (NULL = chua xac nhan)
 -- ---------------- Du lieu mau ----------------
-INSERT INTO users (ten, ngaysinh, email, sdt, stk, ghichu_dangky, password, quyen, trangthai, created_at, updated_at) VALUES
-('Nguyễn Văn Quản', '1990-05-12', 'admin@chungcu.test', '0901234567', '0123456789 (Vietcombank)', NULL, '$2y$10$uP3QOOHLwjPbR/eknT/DNOIJ01Sks6zBxzQ32vlx4j.ecztZLKDCi', 1, 1, NOW(), NOW()),
-('Trần Thị Mai', '1998-03-20', 'mai@chungcu.test', '0912345678', NULL, NULL, '$2y$10$uP3QOOHLwjPbR/eknT/DNOIJ01Sks6zBxzQ32vlx4j.ecztZLKDCi', 2, 1, NOW(), NOW()),
-('Lê Hoàng Nam', '1995-11-02', 'nam@chungcu.test', '0923456789', NULL, NULL, '$2y$10$uP3QOOHLwjPbR/eknT/DNOIJ01Sks6zBxzQ32vlx4j.ecztZLKDCi', 2, 1, NOW(), NOW()),
-('Phạm Minh Thư', '2000-07-15', 'thu@chungcu.test', '0934567890', NULL, NULL, '$2y$10$uP3QOOHLwjPbR/eknT/DNOIJ01Sks6zBxzQ32vlx4j.ecztZLKDCi', 2, 1, NOW(), NOW()),
-('Võ Thanh Tùng', '1999-09-09', 'tung@chungcu.test', '0945678901', NULL, 'Mình muốn thuê phòng B102 từ đầu tháng 11, đi 2 người.', '$2y$10$uP3QOOHLwjPbR/eknT/DNOIJ01Sks6zBxzQ32vlx4j.ecztZLKDCi', 2, 2, NOW(), NOW());
+INSERT INTO users (ten, ngaysinh, gioitinh, email, sdt, stk, ghichu_dangky, password, quyen, trangthai, created_at, updated_at) VALUES
+('Nguyễn Văn Quản', '1990-05-12', 'Nam', 'admin@chungcu.test', '0901234567', '0123456789 (Vietcombank)', NULL, '$2y$10$uP3QOOHLwjPbR/eknT/DNOIJ01Sks6zBxzQ32vlx4j.ecztZLKDCi', 1, 1, NOW(), NOW()),
+('Trần Thị Mai', '1998-03-20', 'Nữ', 'mai@chungcu.test', '0912345678', NULL, NULL, '$2y$10$uP3QOOHLwjPbR/eknT/DNOIJ01Sks6zBxzQ32vlx4j.ecztZLKDCi', 2, 1, NOW(), NOW()),
+('Lê Hoàng Nam', '1995-11-02', 'Nam', 'nam@chungcu.test', '0923456789', NULL, NULL, '$2y$10$uP3QOOHLwjPbR/eknT/DNOIJ01Sks6zBxzQ32vlx4j.ecztZLKDCi', 2, 1, NOW(), NOW()),
+('Phạm Minh Thư', '2000-07-15', 'Nữ', 'thu@chungcu.test', '0934567890', NULL, NULL, '$2y$10$uP3QOOHLwjPbR/eknT/DNOIJ01Sks6zBxzQ32vlx4j.ecztZLKDCi', 2, 1, NOW(), NOW()),
+('Võ Thanh Tùng', '1999-09-09', 'Nam', 'tung@chungcu.test', '0945678901', NULL, 'Mình muốn thuê phòng B102 từ đầu tháng 11, đi 2 người.', '$2y$10$uP3QOOHLwjPbR/eknT/DNOIJ01Sks6zBxzQ32vlx4j.ecztZLKDCi', 2, 2, NOW(), NOW());
 
 INSERT INTO toa (ten_toa) VALUES ('A'), ('B');
 

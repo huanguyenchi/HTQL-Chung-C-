@@ -81,6 +81,7 @@
     <table class="ben">
         <tr><td>Họ và tên:</td><td><b>{{ $b->ten }}</b></td></tr>
         <tr><td>Ngày sinh:</td><td>{{ $b->ngaysinh?->format('d/m/Y') ?? '……………………' }}</td></tr>
+        <tr><td>Giới tính:</td><td>{{ $b->gioitinh ?? '……………………' }}</td></tr>
         <tr><td>Điện thoại:</td><td>{{ $b->sdt }}</td></tr>
         <tr><td>Email:</td><td>{{ $b->email }}</td></tr>
     </table>

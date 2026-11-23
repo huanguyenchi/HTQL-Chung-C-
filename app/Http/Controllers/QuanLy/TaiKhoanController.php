@@ -116,6 +116,7 @@ class TaiKhoanController extends Controller
         return $request->validate([
             'ten' => 'required|string|max:100',
             'ngaysinh' => 'nullable|date|before:today',
+            'gioitinh' => ['required', Rule::in(User::GIOI_TINH)],
             'email' => ['required', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user?->id_user, 'id_user')],
             'sdt' => ['required', 'regex:/^0\d{9}$/'],
             'stk' => 'nullable|string|max:30',
@@ -123,6 +124,7 @@ class TaiKhoanController extends Controller
             'password' => [$user ? 'nullable' : 'required', 'string', 'min:6'],
         ], [
             'sdt.regex' => 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.',
+            'gioitinh.required' => 'Vui lòng chọn giới tính.',
         ]);
     }
 }

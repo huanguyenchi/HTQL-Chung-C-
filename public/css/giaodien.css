@@ -568,3 +568,8 @@ body { background:
     color: var(--ocean-muted, #6b7f8f); padding: .25rem .4rem; line-height: 1; border-radius: 8px; font-size: 1.05rem; }
 .nut-mat:hover, .nut-mat:focus-visible { color: var(--ocean-brand); background: rgba(0, 180, 216, .1); }
 input::-ms-reveal, input::-ms-clear { display: none; } /* bỏ con mắt mặc định của Edge để không bị trùng */
+
+/* ===== Chọn giới tính (resources/views/chung/_gioitinh.blade.php) ===== */
+.gioi-tinh .btn { min-width: 76px; background: #fff; border-color: var(--ocean-line, #cfe3ec); color: var(--ocean-text, #1d3b53); background-image: none; }
+.gioi-tinh .btn-check:checked + .btn { background: var(--ocean-brand); border-color: var(--ocean-brand); color: #fff; box-shadow: none; }
+.gioi-tinh.is-invalid .btn { border-color: #dc3545; }

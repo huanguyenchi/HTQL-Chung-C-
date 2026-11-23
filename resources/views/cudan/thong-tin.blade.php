@@ -23,6 +23,9 @@
                         @error('ngaysinh')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-md-6">
+                        @include('chung._gioitinh', ['giaTri' => $user->gioitinh])
+                    </div>
+                    <div class="col-md-6">
                         <label class="form-label" for="email">Email đăng nhập</label>
                         <input id="email" value="{{ $user->email }}" class="form-control" readonly disabled>
                         <div class="form-text">Liên hệ quản lý nếu cần đổi email.</div>

@@ -72,6 +72,9 @@
                             @error('moi_sdt')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-12">
+                            @include('chung._gioitinh', ['ten' => 'moi_gioitinh'])
+                        </div>
+                        <div class="col-12">
                             <div class="form-text"><i class="bi bi-key me-1"></i>Tài khoản được tạo với mật khẩu mặc định <strong>123456</strong>; cư dân đổi lại sau khi đăng nhập.</div>
                         </div>
                     </div>

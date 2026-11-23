@@ -138,6 +138,7 @@ class PhongController extends Controller
             $cuDan = User::create([
                 'ten' => $data['moi_ten'],
                 'ngaysinh' => $data['moi_ngaysinh'] ?? null,
+                'gioitinh' => $data['moi_gioitinh'],
                 'email' => $data['moi_email'],
                 'sdt' => $data['moi_sdt'],
                 'password' => self::MAT_KHAU_MAC_DINH,
@@ -198,11 +199,13 @@ class PhongController extends Controller
             'thanhvien.*.sdt' => ['nullable', 'regex:/^0\d{9}$/'],
             'moi_ten' => [$moi ? 'required' : 'nullable', 'string', 'max:100'],
             'moi_ngaysinh' => ['nullable', 'date', 'before:today'],
+            'moi_gioitinh' => [$moi ? 'required' : 'nullable', Rule::in(User::GIOI_TINH)],
             'moi_email' => [$moi ? 'required' : 'nullable', 'email', 'max:100', 'unique:users,email'],
             'moi_sdt' => [$moi ? 'required' : 'nullable', 'regex:/^0\d{9}$/'],
         ], [
             'moi_ten.required' => 'Vui lòng nhập họ tên cư dân mới.',
             'moi_email.required' => 'Vui lòng nhập email cư dân mới.',
+            'moi_gioitinh.required' => 'Vui lòng chọn giới tính cư dân mới.',
             'moi_email.unique' => 'Email này đã có tài khoản.',
             'moi_sdt.required' => 'Vui lòng nhập số điện thoại cư dân mới.',
             'moi_sdt.regex' => 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.',

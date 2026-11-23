@@ -42,6 +42,7 @@
                                 <span class="avatar">{{ mb_substr($u->ten, 0, 1) }}</span>
                                 <div>
                                     <span class="fw-semibold">{{ $u->ten }}</span>
+                                    @if ($u->gioitinh)<span class="small text-muted ms-1">· {{ $u->gioitinh }}</span>@endif
                                     @if ($u->choDuyet())
                                         <div class="small text-muted">Đăng ký {{ $u->created_at?->format('H:i d/m/Y') }}</div>
                                     @endif

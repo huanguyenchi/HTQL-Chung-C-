@@ -28,6 +28,12 @@ Chạy sau lần 3: phpMyAdmin → CSDL `quanlychungcu` → **Import** → `data
 - **Quản lý:** menu *Quản lý phòng* hiện số đề nghị chờ duyệt; đầu trang phòng có khung **Đề nghị thay đổi người ở cùng** với nút **Duyệt** / **Từ chối** (ghi lý do). Duyệt thì danh sách người ở và số người ở của phòng tự cập nhật.
 - Duyệt hoặc từ chối đều tự gửi **thông báo riêng** cho cư dân.
 
+## Cập nhật CSDL lần 5 (giới tính)
+Đã import CSDL từ trước: phpMyAdmin → CSDL `quanlychungcu` → **Import** → `database/capnhat_gioitinh.sql` → **Go** (1 lần).
+
+- Giới tính (Nam / Nữ / Khác, bắt buộc chọn) có ở: trang **Đăng ký**, **Quản lý tài khoản** (thêm/sửa), **Thêm cư dân mới** trong form phòng, **Tài khoản cá nhân** của cư dân.
+- Hiện cạnh họ tên trong danh sách tài khoản và trên **bản PDF hợp đồng** (bên thuê).
+
 ## Hợp đồng: xuất PDF và xác nhận của hai bên
 - Danh sách hợp đồng có nút **PDF** cạnh nút Xem: mở bản hợp đồng khổ A4 (quốc hiệu, điều khoản, giá bằng chữ, khung xác nhận hai bên) → bấm **Lưu PDF / In** → chọn máy in *Lưu dưới dạng PDF*.
 - Khi quản lý lập hợp đồng, bên cho thuê được ghi nhận xác nhận ngay; cư dân nhận thông báo, vào trang hợp đồng tích "đã đọc và đồng ý" rồi bấm **Tôi đồng ý và xác nhận hợp đồng**.

@@ -27,6 +27,9 @@
                         <input type="date" id="ngaysinh" name="ngaysinh" value="{{ old('ngaysinh') }}" class="form-control @error('ngaysinh') is-invalid @enderror">
                         @error('ngaysinh')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
+                    <div class="col-12">
+                        @include('chung._gioitinh')
+                    </div>
                     <div class="col-sm-7">
                         <label class="form-label" for="email">Email (dùng để đăng nhập)</label>
                         <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control @error('email') is-invalid @enderror">
