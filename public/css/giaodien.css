@@ -501,7 +501,9 @@ body { background:
 .form-control:focus, .form-select:focus { border-color: var(--ocean-cyan); box-shadow: 0 0 0 .22rem rgba(0, 180, 216, .18), 0 6px 16px rgba(0, 180, 216, .12); }
 
 /* Thanh bên quản lý: mục đang chọn phát sáng */
-.sidebar { background: linear-gradient(180deg, #03045E 0%, #031a6e 45%, #023E8A 80%, #0369a1 100%); position: relative; }
+.sidebar { background: linear-gradient(180deg, #03045E 0%, #031a6e 45%, #023E8A 80%, #0369a1 100%); }
+/* Màn hình lớn: menu luôn đứng yên, cao bằng màn hình (không bị trắng khi cuộn trang dài) */
+@media (min-width: 992px) { .sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; } }
 .side-link.active { background: linear-gradient(90deg, rgba(0, 180, 216, .38), rgba(0, 180, 216, .06)); border-left-color: var(--ocean-cyan);
     box-shadow: 0 6px 18px rgba(0, 180, 216, .18), inset 0 0 0 1px rgba(72, 202, 228, .18); }
 .side-link.active i { color: var(--ocean-sky); filter: drop-shadow(0 0 6px rgba(72, 202, 228, .8)); }
