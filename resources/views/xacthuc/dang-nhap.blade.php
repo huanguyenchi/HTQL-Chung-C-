@@ -11,8 +11,7 @@
         <div class="dn-the">
             <div class="dn-logo"><span class="brand-icon"><i class="bi bi-buildings"></i></span><span>Ocean Residence</span></div>
 
-            <h1 class="dn-tieude">Đăng nhập</h1>
-            <p class="text-muted text-center mb-4">Hệ thống quản lý chung cư dành cho ban quản lý và cư dân.</p>
+            <h1 class="dn-tieude mb-4">Đăng nhập</h1>
 
             @include('chung.thong-bao')
 
